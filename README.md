@@ -7,7 +7,7 @@
 - **الاختبارات:** `npm test`
 - **تحديث اللاعبين (بالترتيب):** `node data/fetch-players.js` من https://api.msmc.cc/fc26/ ، ثم `python3 data/fetch-photos.py`، ثم `python3 data/keep-famous.py 280` يخلي المشهورين بس، ثم `python3 data/save-photos.py` ينزّل صورهم. تقييمات المعتزلين تقديرية، وقائمتهم بـ `data/build-csv.js`.
 - **الصور:** من ويكيميديا كومنز، وأسماء المصورين والتراخيص تظهر بصفحة التراخيص بالموقع.
-- **النشر على Cloudflare:** Workers & Pages ← Create ← Import a repository، واختار هذا المستودع. الاسم `football-deal-players` وأمر النشر `npx wrangler deploy`. بعدها كل تعديل على `main` ينتشر وحده.
+- **النشر على Cloudflare:** Workers & Pages ← Create application ← GitHub، واختار هذا المستودع. الاسم `football-deal-players` (لازم يطابق `wrangler.toml`) وأمر النشر `npx wrangler deploy`. بعدها كل تعديل على `main` ينتشر وحده.
 - **الغرف الأونلاين:** المباراة تنحفظ مشفّرة على خوادم رسائل عامة مجانية (MQTT)، فما يحتاج اللاعبين يكونون على الصفحة بنفس الوقت. الخوادم مذكورة بـ `docs/net.js`. على Cloudflare تنحفظ الغرفة بالخادم الخاص بالموقع.
 
 لعبة غير رسمية، وما إلها علاقة بـ EA أو أي نادي.
