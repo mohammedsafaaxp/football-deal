@@ -1,8 +1,8 @@
 // Online rooms. On Cloudflare the Worker keeps the room. Anywhere else free public message servers (MQTT) keep it:
 // each player writes the game there after a move, encrypted with the room code, so the players need not be on the page
 // at the same time and phones need no direct connection. Several servers are used at once in case one is down.
-import { connect } from './mqtt.js?v=ef93d755';
-const server = document.querySelector('meta[name=rooms]')?.content === 'server' || location.hostname.endsWith('.workers.dev');
+import { connect } from './mqtt.js?v=3e4a3722';
+const forced = document.querySelector('meta[name=rooms]')?.content === 'server';
 const SERVERS = window.ROOM_SERVERS ?? [{ url: 'wss://public.cloud.shiftr.io', user: 'public' }, { url: 'wss://broker.emqx.io:8084/mqtt' }, { url: 'wss://broker.hivemq.com:8884/mqtt' }];
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', OFFLINE = 'ماكو اتصال بالأونلاين. تأكد من الإنترنت وجرّب مرة ثانية.';
 const fail = (message, status) => Object.assign(Error(message), status ? { status } : {});
@@ -71,7 +71,7 @@ async function relay(method, code, body, token) {
   if (!r.game && !await until(() => r.game, 15000)) throw fail(r.open() ? 'الغرفة مو موجودة أو انتهت.' : OFFLINE);
   if (seat && r.guest && r.guest.id !== token) throw fail('الغرفة ممتلئة. خلي صاحبك يسوي غرفة جديدة.', 409);
   if (method === 'PUT') {
-    if (body.version !== r.game.version || r.game.state.turn !== seat) throw fail('تغيرت المباراة. جرّب مرة ثانية.');
+    if (body.version !== r.game.version || (r.game.state.phase === 'finished' ? 0 : r.game.state.turn) !== seat) throw fail('تغيرت المباراة. جرّب مرة ثانية.');
     r.game = { version: r.game.version + 1, state: body.state }; r.spread();
   }
   return view(r, seat, token);
@@ -89,4 +89,10 @@ async function worker(method, code, body, token) {
   if (!r.ok) throw fail(data.error, r.status);
   claim(data.code); return { linked: true, ...data };
 }
-export const call = server ? worker : relay;
+// The site's own server is used only when it really answers for rooms (the files may be hosted without it).
+let own;
+const hasServer = () => own ??= forced ? Promise.resolve(true) : !location.hostname.endsWith('.workers.dev') ? Promise.resolve(false)
+  : fetch('/api/rooms').then(r => r.json()).then(d => 'error' in d, () => false);
+export async function call(method, code, body, token) {
+  return ((code ? code.length === 6 : await hasServer()) ? worker : relay)(method, code, body, token);
+}

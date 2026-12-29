@@ -1,9 +1,9 @@
-import { call as send, elsewhere } from './net.js?v=ef93d755';
-import { POSITIONS, FORMATS, MODES, create, play, strength, effective, suits, pool } from './engine.js?v=ef93d755';
-import { search, filters } from './search.js?v=ef93d755';
-import { botMove } from './bot.js?v=ef93d755';
-import { arabic, isArabic, matchesArabic } from './arabic.js?v=ef93d755';
-import { safe, face, sticker, flag, statsOf, photos, PLACE, LEAGUES } from './card.js?v=ef93d755';
+import { call as send, elsewhere } from './net.js?v=3e4a3722';
+import { POSITIONS, FORMATS, MODES, create, play, strength, effective, suits, pool } from './engine.js?v=3e4a3722';
+import { search, filters } from './search.js?v=3e4a3722';
+import { botMove } from './bot.js?v=3e4a3722';
+import { arabic, isArabic, matchesArabic } from './arabic.js?v=3e4a3722';
+import { safe, face, sticker, flag, statsOf, photos, PLACE, LEAGUES } from './card.js?v=3e4a3722';
 
 const $ = (q, root = document) => root.querySelector(q), app = $('#app'), toast = $('#toast'), dialog = $('#detail');
 const rooms = $('meta[name=rooms]')?.content !== 'off';
@@ -27,7 +27,7 @@ function home() {
   const old = !state && store.get('fd:game'), options = (name, list, chosen, body) => Object.entries(list).map(([k, v]) => `<label><input type="radio" name="${name}" value="${k}" ${k === chosen ? 'checked' : ''}><span>${body ? body(k, v) : v}</span></label>`).join('');
   const heroes = ['Kylian Mbappé', 'Mohamed Salah', 'Lamine Yamal'].map(n => all.find(p => p.name === n)).filter(Boolean);
   if (invite && !room) { app.innerHTML = `<section class="cover invited"><div class="wrap"><form id="new"><h1>صاحبك ينتظرك!</h1><label class="field">اسمك<input name="a" maxlength="20" autocomplete="nickname" value="${safe(setup.a)}"></label><button class="btn go">ادخل للمباراة</button><p id="wait" role="status"></p><a href="./">أو العب مباراة ثانية</a></form></div></section>`; return; }
-  app.innerHTML = `<section class="cover"><div class="wrap"><div><h1>صفقة الكرة</h1><p>افتح المغلفات، كوّن تشكيلتك، والعب المباراة ضد خصمك.</p><div class="row">${state || old ? button('resume', 'كمّل مباراتك', 'go') : ''}${invite ? '' : `<button class="btn ${state || old ? '' : 'go'}" form="new">ابدأ مباراة</button>${rooms ? button('online', 'العب أونلاين ويا صديق') : ''}`}</div></div><div class="fan">${heroes.map(p => sticker(p)).join('')}</div></div></section>
+  app.innerHTML = `<section class="cover"><div class="wrap"><div><h1>صفقة الكرة</h1><p>افتح المغلفات، كوّن تشكيلتك، والعب المباراة ضد خصمك.</p><div class="row">${state || old ? button('resume', 'كمّل مباراتك', 'go') : ''}${invite ? '' : `<button class="btn ${state || old ? '' : 'go'}" form="new">ابدأ مباراة</button>${rooms ? button('online', 'العب أونلاين ويا صديق') : ''}`}</div>${rooms && !room && store.get('fd:last') ? `<a class="back" href="?room=${safe(store.get('fd:last'))}#play">ارجع لمباراتك الأونلاين</a>` : ''}</div><div class="fan">${heroes.map(p => sticker(p)).join('')}</div></div></section>
   <form id="new" class="wrap setup">
   <fieldset><legend>شلون تريد تلعب؟</legend><div class="pick">${options('format', FORMATS, setup.format, (k, v) => `<svg viewBox="0 0 52 52" aria-hidden="true">${ART[k]}</svg><b>${v}</b><small>${ABOUT[k]}</small>`)}</div></fieldset>
   <fieldset id="modes" ${setup.format === 'teams' ? 'hidden' : ''}><legend>منو اللاعبين؟</legend><div class="pills">${options('mode', MODES, setup.mode)}</div></fieldset>
@@ -59,7 +59,7 @@ function lastMove() {
 }
 const won = i => isYou(i) ? 'فزت!' : 'الفايز ' + safe(state.players[i]?.name);
 const score = v => `<div class="score"><span>${safe(state.players[0].name)}</span><b class="num">${safe(v[1])}–${safe(v[0])}</b><span>${safe(state.players[1].name)}</span></div>`;
-const again = () => `<div class="row" style="justify-content:center">${button('rematch', 'العب مرة ثانية', 'go')}<a class="btn" href="#home" data-act="leave">غيّر اللعبة</a></div>`;
+const again = () => `<div class="row" style="justify-content:center">${room?.seat ? `<p>ننتظر ${safe(state.players[0].name)} يبدي مباراة ثانية.</p>` : button('rematch', 'العب مرة ثانية', 'go')}<a class="btn" href="#home" data-act="leave">غيّر اللعبة</a></div>`;
 function matchView() {
   const m = state.match, over = shown > m.events.length, seen = m.events.slice(0, shown), goals = [0, 1].map(t => seen.filter(e => e.team === t && e.kind === 'goal').length);
   const text = { goal: 'هدف!', save: 'الحارس يتصدى لتسديدة', miss: 'فرصة ضايعة من', post: 'بالقائم من' };
@@ -149,23 +149,27 @@ const call = (method, code, body) => send(method, code, body, room?.token);
 const seat = {
   second: false, save(code, token) { sessionStorage.setItem('fd:room:' + code, token); store.set((this.second ? 'fd:room2:' : 'fd:room:') + code, token); },
   async find(code) { const own = sessionStorage.getItem('fd:room:' + code); this.second = await elsewhere(code); return own || store.get((this.second ? 'fd:room2:' : 'fd:room:') + code); } };
-function accept(d) { room = { code: d.code, seat: d.seat, version: d.version, token: d.token ?? room?.token, full: d.full, linked: d.linked }; seat.save(d.code, room.token); state = d.state; }
+function accept(d) { room = { code: d.code, seat: d.seat, version: d.version, token: d.token ?? room?.token, full: d.full, linked: d.linked, names: d.state.players.map(p => p.name) };
+  seat.save(d.code, room.token); store.set('fd:last', d.state.phase === 'finished' ? null : d.code);
+  state = d.state; state.players.forEach((p, i) => { p.name ||= i === d.seat ? DEFAULT : 'صاحبك'; }); // a player without a name is "you" on their own screen only
+}
+const push = next => { const s = structuredClone(next); s.players.forEach((p, i) => { p.name = room.names[i]; }); return call('PUT', room.code, { version: room.version, state: s }); };
 async function move(action) {
   if (busy || !state) return; busy = true;
   try {
     if (!mine()) throw Error('مو دورك هسه.');
     const next = play(state, action, all);
-    if (room) accept(await call('PUT', room.code, { version: room.version, state: next })); else state = next;
+    if (room) accept(await push(next)); else state = next;
     const moved = ['protect', 'steal', 'skip'].includes(action.type); target = null; look = ['deal', 'open'].includes(action.type) && versus === 'bot' && next.turn === 1 && next.phase === 'pick' ? (next.format === 'trap' ? 1 : 0) : null; saveGame(); route(); if (moved) up();
   } catch (e) { tell(e.message); } finally { busy = false; }
 }
 let lost = 0, polling = false;
 async function poll() {
-  if (!room || busy || polling || !state || state.phase === 'finished' && room.full) return;
+  if (!room || busy || polling || !state) return;
   polling = true;
   try {
     const { code, version, full, linked } = room, d = await call('GET', code); if (busy || room?.code !== code) return;
-    if (d.version > version || d.full !== full || d.linked !== linked) { const moved = d.version > version; if (d.full && !full && !d.seat) tell(d.state.players[1].name + ' دخل للمباراة.'); accept(d); if (moved) { target = null; look = null; } if (location.hash === '#play') route(); }
+    if (d.version > version || d.full !== full || d.linked !== linked) { const moved = d.version > version, over = state.phase === 'finished'; if (d.full && !full && !d.seat) tell(d.state.players[1].name + ' دخل للمباراة.'); accept(d); if (moved) { target = null; look = null; if (over) reset(); } if (location.hash === '#play') route(); }
     lost = 0;
   } catch (e) { if (e.status || ++lost === 3) tell(e.message); } finally { polling = false; }
 }
@@ -174,12 +178,27 @@ function reset() { clearTimeout(timer); timer = null; shown = 0; target = null; 
 function ask() {
   dialog.innerHTML = `<div class="ask"><h2 id="who-name">عندك مباراة ما خلصت</h2><p>إذا تبدي وحدة جديدة، تنحذف القديمة.</p><div class="row">${button('resume', 'كمّل القديمة', 'go')}${button('fresh', 'ابدأ جديدة')}</div></div>`; dialog.showModal();
 }
+function lobby() {
+  const games = Object.entries(FORMATS).map(([k, v]) => `<option value="${k}" ${setup.format === k ? 'selected' : ''}>${v}</option>`).join('');
+  dialog.innerHTML = `<div class="ask"><h2 id="who-name">العب أونلاين</h2><form id="open" class="lobby"><label class="field">اسمك<input name="a" maxlength="20" autocomplete="nickname" value="${safe(setup.a)}"></label><label class="field">اللعبة<select name="format">${games}</select></label><button class="btn go">سوّي غرفة</button></form><form id="enter" class="lobby"><label class="field">عندك رابط من صاحبك؟<input name="link" autocomplete="off" required placeholder="الصق الرابط هنا"></label><button class="btn">ادخل للغرفة</button></form></div>`; dialog.showModal();
+}
+dialog.addEventListener('submit', async e => {
+  e.preventDefault(); const f = new FormData(e.target), b = e.target.querySelector('.btn');
+  if (e.target.id === 'enter') { const code = String(f.get('link')).toUpperCase().match(/(?:ROOM=|^\s*)((?:[A-HJ-NP-Z2-9]{10}|[A-HJ-NP-Z2-9]{6}))(?![A-Z0-9])/)?.[1]; if (code) location.href = location.pathname + '?room=' + code; else tell('الرابط مو كامل. انسخه مرة ثانية من صاحبك.'); return; }
+  if (busy) return; busy = true; b.disabled = true;
+  Object.assign(setup, { a: f.get('a'), format: f.get('format'), rival: 'online' }); store.set('fd:setup', setup);
+  try { await begin(); dialog.close(); } catch (err) { tell(err.message); } finally { busy = false; b.disabled = false; }
+});
 async function begin() {
   reset(); const { format, mode, rival } = setup, a = setup.a.trim() || 'إنت', b = rival === 'bot' ? 'الكمبيوتر' : setup.b.trim() || 'صاحبك';
   if (room) { room = null; history.replaceState(null, '', location.pathname); }
-  versus = rival; const fresh = create(format, mode, [a, b]);
+  versus = rival; const fresh = create(format, mode, rival === 'online' ? [setup.a.trim(), ''] : [a, b]);
   if (rival === 'online') { accept(await call('POST', '', { state: play(fresh, { type: 'start' }, all) })); history.replaceState(null, '', location.pathname + '?room=' + room.code); } else state = play(fresh, { type: 'start' }, all);
   saveGame(); go('#play');
+}
+async function rematch() { // the same room and the same friend
+  if (busy) return; busy = true;
+  try { accept(await push(play(create(state.format, state.mode, state.players.map(p => p.name)), { type: 'start' }, all))); reset(); go('#play'); } catch (e) { tell(e.message); } finally { busy = false; }
 }
 function go(hash) { if (location.hash === hash) route(); else location.hash = hash; scrollTo(0, 0); }
 function route() {
@@ -200,10 +219,10 @@ app.addEventListener('submit', async e => {
   if (e.target.id === 'guess') return move({ type: 'guess', text: f.get('text') });
   if (e.target.id !== 'new' || busy) return; busy = true;
   try {
-    if (!invite || room) { if (state && state.phase !== 'finished' || !state && store.get('fd:game')) { ask(); return; } return await begin(); }
+    if (!invite || room) { if (setup.rival !== 'online' && (state && state.phase !== 'finished' || !state && store.get('fd:game'))) { ask(); return; } return await begin(); }
     const b = $('#new .go'), wait = $('#wait'); b.disabled = true; b.textContent = 'جاري الدخول…';
     const slow = setTimeout(() => { wait.textContent = 'بعدنا نحاول. خلي هاي الصفحة مفتوحة.'; }, 5000);
-    try { accept(await call('POST', invite, { name: setup.a.trim() || 'صاحبك' })); } catch (e) { b.disabled = false; b.textContent = 'ادخل للمباراة'; wait.textContent = e.message; throw e; } finally { clearTimeout(slow); }
+    try { accept(await call('POST', invite, { name: setup.a.trim() })); } catch (e) { b.disabled = false; b.textContent = 'ادخل للمباراة'; wait.textContent = e.message; throw e; } finally { clearTimeout(slow); }
     go('#play');
   } catch (err) { tell(err.message); } finally { busy = false; }
 });
@@ -211,14 +230,11 @@ document.addEventListener('click', async e => {
   if (e.target === dialog) return dialog.close();
   const b = e.target.closest('[data-act]'); if (!b) return; const act = b.dataset.act, index = Number(b.dataset.i);
   if (dialog.contains(b)) dialog.close();
-  if (act === 'online') {
-    setup.rival = 'online'; store.set('fd:setup', setup); const pick = $('#new [name=rival][value=online]'); pick.checked = true; $('#other').hidden = true;
-    $('#new [name=a]').focus({ preventScroll: true }); pick.closest('fieldset').scrollIntoView({ block: 'center' }); return;
-  }
+  if (act === 'online') return lobby();
   if (act === 'fresh') return begin().catch(err => tell(err.message));
   if (act === 'resume') { if (!state) { const old = store.get('fd:game'); if (!old) return home(); state = old.state; versus = old.versus; } go('#play'); }
-  else if (act === 'rematch') { if (room) { setup.rival = 'online'; } begin().catch(err => tell(err.message)); }
-  else if (act === 'leave') { reset(); state = null; }
+  else if (act === 'rematch') { if (room) rematch(); else begin().catch(err => tell(err.message)); }
+  else if (act === 'leave') { reset(); state = null; room = null; history.replaceState(null, '', location.pathname); }
   else if (act === 'look') { look = index; route(); } else if (act === 'target') { target = index; look = null; route(); up(); } else if (act === 'retarget') { target = null; look = null; route(); }
   else if (act === 'give') move({ type: 'steal', index: target, give: index }); else if (act === 'bid') move({ type: 'bid', amount: index });
   else if (act === 'result') { clearTimeout(timer); timer = null; shown = state.match.events.length + 1; route(); }

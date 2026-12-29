@@ -1,5 +1,5 @@
 // The computer opponent. It sees only what a person in its seat would see.
-import { effective, fold } from './engine.js?v=ef93d755';
+import { effective, fold } from './engine.js?v=3e4a3722';
 const SLOTS = [...Array(11).keys()];
 export function botMove(s, names, rnd = Math.random) {
   const me = s.players[s.turn], foe = s.players[1 - s.turn], best = (list, score) => list.reduce((a, b) => score(b) > score(a) ? b : a);
