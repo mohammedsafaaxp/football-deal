@@ -1,4 +1,4 @@
-name = "football-deal-players"
+name = "football-deal"
 main = "src/worker.js"
 compatibility_date = "2026-01-01"
 
