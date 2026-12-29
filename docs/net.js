@@ -1,7 +1,7 @@
 // Online rooms. On Cloudflare the Worker keeps the room. Anywhere else free public message servers (MQTT) keep it:
 // each player writes the game there after a move, encrypted with the room code, so the players need not be on the page
 // at the same time and phones need no direct connection. Several servers are used at once in case one is down.
-import { connect } from './mqtt.js?v=bb3ccef8';
+import { connect } from './mqtt.js?v=ef93d755';
 const server = document.querySelector('meta[name=rooms]')?.content === 'server' || location.hostname.endsWith('.workers.dev');
 const SERVERS = window.ROOM_SERVERS ?? [{ url: 'wss://public.cloud.shiftr.io', user: 'public' }, { url: 'wss://broker.emqx.io:8084/mqtt' }, { url: 'wss://broker.hivemq.com:8884/mqtt' }];
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', OFFLINE = 'ماكو اتصال بالأونلاين. تأكد من الإنترنت وجرّب مرة ثانية.';
@@ -13,7 +13,7 @@ let current = null;
 const PLAYING = code => 'fd:playing:' + code;
 // True when another tab of this browser already plays in the room: this tab is then the other player.
 export async function elsewhere(code) {
-  if (server || sessionStorage.getItem(PLAYING(code)) || !navigator.locks) return false;
+  if (sessionStorage.getItem(PLAYING(code)) || !navigator.locks) return false;
   return (await navigator.locks.query()).held.some(l => l.name === PLAYING(code));
 }
 function claim(code) { sessionStorage.setItem(PLAYING(code), 1); navigator.locks?.request(PLAYING(code), { ifAvailable: true }, l => l && new Promise(() => {})); }
@@ -87,6 +87,6 @@ async function worker(method, code, body, token) {
     data = await r.json();
   } catch { throw fail('ما قدرنا نوصل للغرفة. جرّب مرة ثانية.'); }
   if (!r.ok) throw fail(data.error, r.status);
-  return { linked: true, ...data };
+  claim(data.code); return { linked: true, ...data };
 }
 export const call = server ? worker : relay;

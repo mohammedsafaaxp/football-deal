@@ -1,5 +1,5 @@
 // Search logic, shared by the page and the Worker API.
-import { isArabic, matchesArabic } from './arabic.js?v=bb3ccef8';
+import { isArabic, matchesArabic } from './arabic.js?v=ef93d755';
 export const fold = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .replace(/ø/gi, 'o').replace(/ł/gi, 'l').replace(/ı/g, 'i').toLowerCase().trim();
 

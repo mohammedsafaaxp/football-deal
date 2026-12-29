@@ -1,5 +1,5 @@
 // Rules of the game: plain functions over a JSON state, shared by the page, online rooms and tests.
-import { arabic, isArabic, plain } from './arabic.js?v=bb3ccef8';
+import { arabic, isArabic, plain } from './arabic.js?v=ef93d755';
 export const POSITIONS = [['RB','ظهير أيمن'],['CB','قلب دفاع أول'],['CB','قلب دفاع ثاني'],['LB','ظهير أيسر'],['CM','وسط أول'],['CM','وسط ثاني'],['CM','وسط ثالث'],['RW','جناح أيمن'],['ST','رأس حربة'],['LW','جناح أيسر'],['GK','حارس مرمى']];
 export const FORMATS = { boxes: 'الصناديق', auction: 'المزايدة', trap: 'ورّط صاحبك', guess: 'خمّن اللاعب', teams: 'النادي أو المنتخب' };
 export const MODES = { mixed: 'معتزلين وحاليين', active: 'لاعبين حاليين', retired: 'لاعبين معتزلين', eng: 'الدوري الإنكليزي', esp: 'الدوري الإسباني', ita: 'الدوري الإيطالي', clasico: 'برشلونة وريال مدريد' };
