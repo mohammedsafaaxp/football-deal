@@ -1,0 +1,4 @@
+node_modules
+.wrangler
+data/.cache
+data/.photos

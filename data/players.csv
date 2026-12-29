@@ -1,0 +1,335 @@
+id,name,overall,positions,club,league,nation
+1,Alisson,89,"GK",Liverpool,Premier League,Brazil
+2,David Raya,87,"GK",Arsenal,Premier League,Spain
+3,Gianluigi Donnarumma,89,"GK",Manchester City,Premier League,Italy
+4,Emiliano Martínez,85,"GK",Aston Villa,Premier League,Argentina
+5,Jordan Pickford,84,"GK",Everton,Premier League,England
+6,Nick Pope,82,"GK",Newcastle,Premier League,England
+7,Robert Sánchez,80,"GK",Chelsea,Premier League,Spain
+8,Thibaut Courtois,89,"GK",Real Madrid,LALIGA,Belgium
+9,Jan Oblak,88,"GK",Atlético Madrid,LALIGA,Slovenia
+10,Joan García,84,"GK",Barcelona,LALIGA,Spain
+11,Unai Simón,86,"GK",Athletic Club,LALIGA,Spain
+12,Álex Remiro,84,"GK",Real Sociedad,LALIGA,Spain
+13,David Soria,82,"GK",Getafe,LALIGA,Spain
+14,Yann Sommer,86,"GK",Inter,Serie A,Switzerland
+15,Mike Maignan,87,"GK",Milan,Serie A,France
+16,Mile Svilar,84,"GK",Roma,Serie A,Belgium
+17,Marco Carnesecchi,82,"GK",Atalanta,Serie A,Italy
+18,Alex Meret,82,"GK",Napoli,Serie A,Italy
+19,David de Gea,83,"GK",Fiorentina,Serie A,Spain
+20,Manuel Neuer,84,"GK",Bayern Munich,Bundesliga,Germany
+21,Gregor Kobel,86,"GK",Borussia Dortmund,Bundesliga,Switzerland
+22,Yassine Bounou,85,"GK",Al Hilal,Saudi Pro League,Morocco
+23,Édouard Mendy,82,"GK",Al Ahli,Saudi Pro League,Senegal
+24,Lev Yashin,93,"GK",Dynamo Moscow,Icons,Russia
+25,Gianluigi Buffon,91,"GK",Juventus,Icons,Italy
+26,Iker Casillas,91,"GK",Real Madrid,Icons,Spain
+27,Peter Schmeichel,90,"GK",Manchester United,Icons,Denmark
+28,Edwin van der Sar,89,"GK",Manchester United,Icons,Netherlands
+29,Petr Čech,89,"GK",Chelsea,Icons,Czechia
+30,Oliver Kahn,90,"GK",Bayern Munich,Icons,Germany
+31,Dida,87,"GK",Milan,Icons,Brazil
+32,Reece James,84,"RB,CM",Chelsea,Premier League,England
+33,Jurriën Timber,83,"RB,CB",Arsenal,Premier League,Netherlands
+34,Ben White,82,"RB,CB",Arsenal,Premier League,England
+35,Pedro Porro,83,"RB",Tottenham,Premier League,Spain
+36,Jeremie Frimpong,83,"RB,RW",Liverpool,Premier League,Netherlands
+37,Diogo Dalot,80,"RB,LB",Manchester United,Premier League,Portugal
+38,Matheus Nunes,80,"RB,CM",Manchester City,Premier League,Portugal
+39,Malo Gusto,79,"RB",Chelsea,Premier League,France
+40,Tino Livramento,79,"RB,LB",Newcastle,Premier League,England
+41,Trent Alexander-Arnold,86,"RB,CM",Real Madrid,LALIGA,England
+42,Jules Koundé,87,"RB,CB",Barcelona,LALIGA,France
+43,Dani Carvajal,84,"RB",Real Madrid,LALIGA,Spain
+44,Marcos Llorente,83,"RB,CM",Atlético Madrid,LALIGA,Spain
+45,Juan Foyth,80,"RB,CB",Villarreal,LALIGA,Argentina
+46,Eric García,81,"RB,CB",Barcelona,LALIGA,Spain
+47,José Ángel Carmona,78,"RB",Sevilla,LALIGA,Spain
+48,Denzel Dumfries,83,"RB",Inter,Serie A,Netherlands
+49,Giovanni Di Lorenzo,82,"RB,CB",Napoli,Serie A,Italy
+50,Wesley,79,"RB",Roma,Serie A,Brazil
+51,Zeki Çelik,78,"RB",Roma,Serie A,Türkiye
+52,Raoul Bellanova,78,"RB",Atalanta,Serie A,Italy
+53,Dodô,79,"RB",Fiorentina,Serie A,Brazil
+54,Achraf Hakimi,89,"RB",Paris Saint-Germain,Ligue 1,Morocco
+55,Konrad Laimer,82,"RB,CM",Bayern Munich,Bundesliga,Austria
+56,Cafu,92,"RB",Milan,Icons,Brazil
+57,Philipp Lahm,91,"RB,LB",Bayern Munich,Icons,Germany
+58,Javier Zanetti,91,"RB,LB,CM",Inter,Icons,Argentina
+59,Lilian Thuram,90,"RB,CB",Juventus,Icons,France
+60,Carlos Alberto,92,"RB",Santos,Icons,Brazil
+61,Gary Neville,86,"RB",Manchester United,Icons,England
+62,Maicon,87,"RB",Inter,Icons,Brazil
+63,Míchel Salgado,85,"RB",Real Madrid,Icons,Spain
+64,Virgil van Dijk,90,"CB",Liverpool,Premier League,Netherlands
+65,William Saliba,88,"CB",Arsenal,Premier League,France
+66,Gabriel Magalhães,88,"CB",Arsenal,Premier League,Brazil
+67,Rúben Dias,87,"CB",Manchester City,Premier League,Portugal
+68,Joško Gvardiol,84,"CB,LB",Manchester City,Premier League,Croatia
+69,Cristian Romero,84,"CB",Tottenham,Premier League,Argentina
+70,Micky van de Ven,83,"CB,LB",Tottenham,Premier League,Netherlands
+71,Matthijs de Ligt,82,"CB",Manchester United,Premier League,Netherlands
+72,Lisandro Martínez,82,"CB",Manchester United,Premier League,Argentina
+73,Levi Colwill,81,"CB,LB",Chelsea,Premier League,England
+74,Sven Botman,81,"CB",Newcastle,Premier League,Netherlands
+75,Murillo,82,"CB",Nottingham Forest,Premier League,Brazil
+76,Éder Militão,85,"CB,RB",Real Madrid,LALIGA,Brazil
+77,Antonio Rüdiger,85,"CB",Real Madrid,LALIGA,Germany
+78,Dean Huijsen,83,"CB",Real Madrid,LALIGA,Spain
+79,Pau Cubarsí,84,"CB",Barcelona,LALIGA,Spain
+80,Ronald Araújo,82,"CB,RB",Barcelona,LALIGA,Uruguay
+81,José María Giménez,82,"CB",Atlético Madrid,LALIGA,Uruguay
+82,Robin Le Normand,82,"CB",Atlético Madrid,LALIGA,Spain
+83,Dani Vivian,82,"CB",Athletic Club,LALIGA,Spain
+84,Raúl Albiol,78,"CB",Villarreal,LALIGA,Spain
+85,Igor Zubeldia,80,"CB",Real Sociedad,LALIGA,Spain
+86,Alessandro Bastoni,87,"CB",Inter,Serie A,Italy
+87,Francesco Acerbi,83,"CB",Inter,Serie A,Italy
+88,Amir Rrahmani,84,"CB",Napoli,Serie A,Kosovo
+89,Alessandro Buongiorno,84,"CB",Napoli,Serie A,Italy
+90,Bremer,84,"CB",Juventus,Serie A,Brazil
+91,Gianluca Mancini,83,"CB",Roma,Serie A,Italy
+92,Evan Ndicka,82,"CB",Roma,Serie A,Ivory Coast
+93,Fikayo Tomori,80,"CB",Milan,Serie A,England
+94,Matteo Gabbia,81,"CB",Milan,Serie A,Italy
+95,Marquinhos,87,"CB",Paris Saint-Germain,Ligue 1,Brazil
+96,Willian Pacho,86,"CB",Paris Saint-Germain,Ligue 1,Ecuador
+97,Jonathan Tah,87,"CB",Bayern Munich,Bundesliga,Germany
+98,Dayot Upamecano,85,"CB",Bayern Munich,Bundesliga,France
+99,Nico Schlotterbeck,86,"CB",Borussia Dortmund,Bundesliga,Germany
+100,Kalidou Koulibaly,83,"CB",Al Hilal,Saudi Pro League,Senegal
+101,Franco Baresi,93,"CB",Milan,Icons,Italy
+102,Franz Beckenbauer,94,"CB,CM",Bayern Munich,Icons,Germany
+103,Bobby Moore,91,"CB",West Ham,Icons,England
+104,Fabio Cannavaro,91,"CB",Real Madrid,Icons,Italy
+105,Alessandro Nesta,91,"CB",Milan,Icons,Italy
+106,Carles Puyol,90,"CB,RB",Barcelona,Icons,Spain
+107,Rio Ferdinand,88,"CB",Manchester United,Icons,England
+108,Nemanja Vidić,88,"CB",Manchester United,Icons,Serbia
+109,John Terry,88,"CB",Chelsea,Icons,England
+110,Fernando Hierro,89,"CB,CM",Real Madrid,Icons,Spain
+111,Laurent Blanc,88,"CB",Manchester United,Icons,France
+112,Lúcio,87,"CB",Inter,Icons,Brazil
+113,Gerard Piqué,87,"CB",Barcelona,Icons,Spain
+114,Jaap Stam,87,"CB",Manchester United,Icons,Netherlands
+115,Marc Cucurella,84,"LB",Chelsea,Premier League,Spain
+116,Andrew Robertson,82,"LB",Liverpool,Premier League,Scotland
+117,Milos Kerkez,80,"LB",Liverpool,Premier League,Hungary
+118,Riccardo Calafiori,81,"LB,CB",Arsenal,Premier League,Italy
+119,Myles Lewis-Skelly,79,"LB,CM",Arsenal,Premier League,England
+120,Lewis Hall,80,"LB",Newcastle,Premier League,England
+121,Rayan Aït-Nouri,80,"LB",Manchester City,Premier League,Algeria
+122,Destiny Udogie,80,"LB",Tottenham,Premier League,Italy
+123,Luke Shaw,79,"LB,CB",Manchester United,Premier League,England
+124,Alejandro Balde,83,"LB",Barcelona,LALIGA,Spain
+125,Álvaro Carreras,81,"LB",Real Madrid,LALIGA,Spain
+126,Ferland Mendy,80,"LB",Real Madrid,LALIGA,France
+127,David Hancko,82,"LB,CB",Atlético Madrid,LALIGA,Slovakia
+128,José Gayà,81,"LB",Valencia,LALIGA,Spain
+129,Yuri Berchiche,79,"LB",Athletic Club,LALIGA,Spain
+130,Sergi Cardona,79,"LB",Villarreal,LALIGA,Spain
+131,Federico Dimarco,85,"LB",Inter,Serie A,Italy
+132,Carlos Augusto,81,"LB,CB",Inter,Serie A,Brazil
+133,Angeliño,80,"LB",Roma,Serie A,Spain
+134,Nuno Tavares,79,"LB",Lazio,Serie A,Portugal
+135,Mathías Olivera,79,"LB,CB",Napoli,Serie A,Uruguay
+136,Andrea Cambiaso,81,"LB,RB",Juventus,Serie A,Italy
+137,Leonardo Spinazzola,79,"LB",Napoli,Serie A,Italy
+138,Nuno Mendes,88,"LB",Paris Saint-Germain,Ligue 1,Portugal
+139,Alejandro Grimaldo,85,"LB",Bayer Leverkusen,Bundesliga,Spain
+140,Alphonso Davies,83,"LB",Bayern Munich,Bundesliga,Canada
+141,Theo Hernández,83,"LB",Al Hilal,Saudi Pro League,France
+142,Paolo Maldini,94,"LB,CB",Milan,Icons,Italy
+143,Roberto Carlos,91,"LB",Real Madrid,Icons,Brazil
+144,Ashley Cole,88,"LB",Chelsea,Icons,England
+145,Marcelo,88,"LB",Real Madrid,Icons,Brazil
+146,Patrice Evra,86,"LB",Manchester United,Icons,France
+147,Andreas Brehme,90,"LB",Inter,Icons,Germany
+148,Gianluca Zambrotta,87,"LB,RB",Juventus,Icons,Italy
+149,Bixente Lizarazu,87,"LB",Bayern Munich,Icons,France
+150,Rodri,90,"CM",Manchester City,Premier League,Spain
+151,Declan Rice,88,"CM",Arsenal,Premier League,England
+152,Martin Ødegaard,87,"CM",Arsenal,Premier League,Norway
+153,Bruno Fernandes,87,"CM",Manchester United,Premier League,Portugal
+154,Cole Palmer,87,"CM,RW",Chelsea,Premier League,England
+155,Moisés Caicedo,87,"CM",Chelsea,Premier League,Ecuador
+156,Enzo Fernández,84,"CM",Chelsea,Premier League,Argentina
+157,Florian Wirtz,87,"CM,LW",Liverpool,Premier League,Germany
+158,Alexis Mac Allister,86,"CM",Liverpool,Premier League,Argentina
+159,Ryan Gravenberch,85,"CM",Liverpool,Premier League,Netherlands
+160,Dominik Szoboszlai,85,"CM,RB",Liverpool,Premier League,Hungary
+161,Bruno Guimarães,85,"CM",Newcastle,Premier League,Brazil
+162,Sandro Tonali,85,"CM",Newcastle,Premier League,Italy
+163,Phil Foden,85,"CM,LW",Manchester City,Premier League,England
+164,Martín Zubimendi,84,"CM",Arsenal,Premier League,Spain
+165,Pedri,89,"CM",Barcelona,LALIGA,Spain
+166,Frenkie de Jong,87,"CM",Barcelona,LALIGA,Netherlands
+167,Gavi,82,"CM",Barcelona,LALIGA,Spain
+168,Dani Olmo,84,"CM",Barcelona,LALIGA,Spain
+169,Jude Bellingham,89,"CM",Real Madrid,LALIGA,England
+170,Federico Valverde,89,"CM,RB",Real Madrid,LALIGA,Uruguay
+171,Aurélien Tchouaméni,86,"CM,CB",Real Madrid,LALIGA,France
+172,Eduardo Camavinga,83,"CM,LB",Real Madrid,LALIGA,France
+173,Arda Güler,83,"CM,RW",Real Madrid,LALIGA,Türkiye
+174,Koke,82,"CM",Atlético Madrid,LALIGA,Spain
+175,Pablo Barrios,83,"CM",Atlético Madrid,LALIGA,Spain
+176,Isco,84,"CM",Real Betis,LALIGA,Spain
+177,Oihan Sancet,83,"CM",Athletic Club,LALIGA,Spain
+178,Nicolò Barella,86,"CM",Inter,Serie A,Italy
+179,Hakan Çalhanoğlu,85,"CM",Inter,Serie A,Türkiye
+180,Luka Modrić,85,"CM",Milan,Serie A,Croatia
+181,Adrien Rabiot,83,"CM",Milan,Serie A,France
+182,Scott McTominay,86,"CM",Napoli,Serie A,Scotland
+183,Kevin De Bruyne,86,"CM",Napoli,Serie A,Belgium
+184,Stanislav Lobotka,84,"CM",Napoli,Serie A,Slovakia
+185,Manuel Locatelli,82,"CM",Juventus,Serie A,Italy
+186,Paulo Dybala,84,"CM,ST",Roma,Serie A,Argentina
+187,Manu Koné,82,"CM",Roma,Serie A,France
+188,Éderson,83,"CM",Atalanta,Serie A,Brazil
+189,Henrikh Mkhitaryan,82,"CM",Inter,Serie A,Armenia
+190,Vitinha,89,"CM",Paris Saint-Germain,Ligue 1,Portugal
+191,João Neves,87,"CM",Paris Saint-Germain,Ligue 1,Portugal
+192,Joshua Kimmich,89,"CM,RB",Bayern Munich,Bundesliga,Germany
+193,Jamal Musiala,88,"CM,LW",Bayern Munich,Bundesliga,Germany
+194,Rúben Neves,84,"CM",Al Hilal,Saudi Pro League,Portugal
+195,Sergej Milinković-Savić,84,"CM",Al Hilal,Saudi Pro League,Serbia
+196,Rodrigo De Paul,82,"CM",Inter Miami,MLS,Argentina
+197,Zinedine Zidane,95,"CM",Real Madrid,Icons,France
+198,Andrés Iniesta,91,"CM,LW",Barcelona,Icons,Spain
+199,Xavi,91,"CM",Barcelona,Icons,Spain
+200,Andrea Pirlo,90,"CM",Milan,Icons,Italy
+201,Ruud Gullit,92,"CM,ST",Milan,Icons,Netherlands
+202,Lothar Matthäus,92,"CM,CB",Bayern Munich,Icons,Germany
+203,Kaká,90,"CM",Milan,Icons,Brazil
+204,Steven Gerrard,89,"CM",Liverpool,Icons,England
+205,Frank Lampard,89,"CM",Chelsea,Icons,England
+206,Paul Scholes,88,"CM",Manchester United,Icons,England
+207,Patrick Vieira,89,"CM",Arsenal,Icons,France
+208,Frank Rijkaard,90,"CM,CB",Milan,Icons,Netherlands
+209,Michael Ballack,88,"CM",Bayern Munich,Icons,Germany
+210,Roy Keane,87,"CM",Manchester United,Icons,Ireland
+211,Toni Kroos,90,"CM",Real Madrid,Icons,Germany
+212,Clarence Seedorf,88,"CM",Milan,Icons,Netherlands
+213,Juan Román Riquelme,88,"CM",Boca Juniors,Icons,Argentina
+214,Mohamed Salah,90,"RW",Liverpool,Premier League,Egypt
+215,Bukayo Saka,88,"RW",Arsenal,Premier League,England
+216,Bryan Mbeumo,84,"RW,ST",Manchester United,Premier League,Cameroon
+217,Amad Diallo,81,"RW",Manchester United,Premier League,Ivory Coast
+218,Noni Madueke,80,"RW,LW",Arsenal,Premier League,England
+219,Estêvão,80,"RW",Chelsea,Premier League,Brazil
+220,Mohammed Kudus,82,"RW",Tottenham,Premier League,Ghana
+221,Jarrod Bowen,83,"RW,ST",West Ham,Premier League,England
+222,Savinho,80,"RW,LW",Manchester City,Premier League,Brazil
+223,Lamine Yamal,90,"RW",Barcelona,LALIGA,Spain
+224,Raphinha,89,"RW,LW",Barcelona,LALIGA,Brazil
+225,Rodrygo,84,"RW,LW",Real Madrid,LALIGA,Brazil
+226,Franco Mastantuono,78,"RW",Real Madrid,LALIGA,Argentina
+227,Giuliano Simeone,80,"RW",Atlético Madrid,LALIGA,Argentina
+228,Antony,81,"RW",Real Betis,LALIGA,Brazil
+229,Takefusa Kubo,81,"RW",Real Sociedad,LALIGA,Japan
+230,Iñaki Williams,83,"RW,ST",Athletic Club,LALIGA,Ghana
+231,Matteo Politano,82,"RW",Napoli,Serie A,Italy
+232,Francisco Conceição,80,"RW",Juventus,Serie A,Portugal
+233,Matías Soulé,80,"RW",Roma,Serie A,Argentina
+234,Riccardo Orsolini,81,"RW",Bologna,Serie A,Italy
+235,Christian Pulisic,84,"RW,LW",Milan,Serie A,United States
+236,David Neres,80,"RW,LW",Napoli,Serie A,Brazil
+237,Désiré Doué,86,"RW,LW",Paris Saint-Germain,Ligue 1,France
+238,Michael Olise,88,"RW",Bayern Munich,Bundesliga,France
+239,Riyad Mahrez,83,"RW",Al Ahli,Saudi Pro League,Algeria
+240,Lionel Messi,87,"RW,ST",Inter Miami,MLS,Argentina
+241,Garrincha,93,"RW",Botafogo,Icons,Brazil
+242,Luís Figo,90,"RW,LW",Real Madrid,Icons,Portugal
+243,David Beckham,89,"RW,CM",Manchester United,Icons,England
+244,Arjen Robben,89,"RW",Bayern Munich,Icons,Netherlands
+245,George Best,92,"RW,LW",Manchester United,Icons,Northern Ireland
+246,Jairzinho,92,"RW",Botafogo,Icons,Brazil
+247,Gareth Bale,88,"RW,LW",Real Madrid,Icons,Wales
+248,Jérémy Doku,84,"LW,RW",Manchester City,Premier League,Belgium
+249,Gabriel Martinelli,82,"LW",Arsenal,Premier League,Brazil
+250,Leandro Trossard,82,"LW,ST",Arsenal,Premier League,Belgium
+251,Cody Gakpo,84,"LW,ST",Liverpool,Premier League,Netherlands
+252,Matheus Cunha,83,"LW,ST",Manchester United,Premier League,Brazil
+253,Pedro Neto,82,"LW,RW",Chelsea,Premier League,Portugal
+254,Anthony Gordon,82,"LW,ST",Newcastle,Premier League,England
+255,Kaoru Mitoma,81,"LW",Brighton,Premier League,Japan
+256,Alejandro Garnacho,79,"LW",Chelsea,Premier League,Argentina
+257,Vinícius Júnior,89,"LW,ST",Real Madrid,LALIGA,Brazil
+258,Marcus Rashford,83,"LW,ST",Barcelona,LALIGA,England
+259,Nico Williams,86,"LW",Athletic Club,LALIGA,Spain
+260,Álex Baena,84,"LW,CM",Atlético Madrid,LALIGA,Spain
+261,Alberto Moleiro,81,"LW,CM",Villarreal,LALIGA,Spain
+262,Ademola Lookman,84,"LW,ST",Atlético Madrid,LALIGA,Nigeria
+263,Rafael Leão,85,"LW,ST",Milan,Serie A,Portugal
+264,Kenan Yıldız,84,"LW,CM",Juventus,Serie A,Türkiye
+265,Mattia Zaccagni,82,"LW",Lazio,Serie A,Italy
+266,Stephan El Shaarawy,78,"LW",Roma,Serie A,Italy
+267,Noa Lang,78,"LW",Napoli,Serie A,Netherlands
+268,Armand Laurienté,78,"LW",Sassuolo,Serie A,France
+269,Khvicha Kvaratskhelia,88,"LW",Paris Saint-Germain,Ligue 1,Georgia
+270,Bradley Barcola,84,"LW",Paris Saint-Germain,Ligue 1,France
+271,Luis Díaz,86,"LW",Bayern Munich,Bundesliga,Colombia
+272,Son Heung-min,84,"LW,ST",LAFC,MLS,South Korea
+273,Sadio Mané,83,"LW",Al Nassr,Saudi Pro League,Senegal
+274,Ronaldinho,92,"LW,CM",Barcelona,Icons,Brazil
+275,Rivaldo,91,"LW,ST",Barcelona,Icons,Brazil
+276,Pavel Nedvěd,89,"LW,CM",Juventus,Icons,Czechia
+277,Franck Ribéry,88,"LW",Bayern Munich,Icons,France
+278,Ryan Giggs,88,"LW",Manchester United,Icons,Wales
+279,Eden Hazard,89,"LW",Chelsea,Icons,Belgium
+280,Robert Pirès,87,"LW",Arsenal,Icons,France
+281,Hristo Stoichkov,90,"LW,ST",Barcelona,Icons,Bulgaria
+282,Erling Haaland,91,"ST",Manchester City,Premier League,Norway
+283,Alexander Isak,87,"ST",Liverpool,Premier League,Sweden
+284,Viktor Gyökeres,85,"ST",Arsenal,Premier League,Sweden
+285,Hugo Ekitiké,84,"ST,LW",Liverpool,Premier League,France
+286,João Pedro,83,"ST",Chelsea,Premier League,Brazil
+287,Ollie Watkins,83,"ST",Aston Villa,Premier League,England
+288,Benjamin Šeško,80,"ST",Manchester United,Premier League,Slovenia
+289,Nick Woltemade,81,"ST",Newcastle,Premier League,Germany
+290,Omar Marmoush,84,"ST,LW",Manchester City,Premier League,Egypt
+291,Kai Havertz,82,"ST,CM",Arsenal,Premier League,Germany
+292,Kylian Mbappé,91,"ST,LW",Real Madrid,LALIGA,France
+293,Robert Lewandowski,87,"ST",Barcelona,LALIGA,Poland
+294,Ferran Torres,83,"ST,LW",Barcelona,LALIGA,Spain
+295,Julián Alvarez,87,"ST",Atlético Madrid,LALIGA,Argentina
+296,Antoine Griezmann,84,"ST,CM",Atlético Madrid,LALIGA,France
+297,Alexander Sørloth,84,"ST",Atlético Madrid,LALIGA,Norway
+298,Mikel Oyarzabal,84,"ST,LW",Real Sociedad,LALIGA,Spain
+299,Vedat Muriqi,81,"ST",Mallorca,LALIGA,Kosovo
+300,Ayoze Pérez,82,"ST",Villarreal,LALIGA,Spain
+301,Lautaro Martínez,88,"ST",Inter,Serie A,Argentina
+302,Marcus Thuram,85,"ST",Inter,Serie A,France
+303,Romelu Lukaku,83,"ST",Napoli,Serie A,Belgium
+304,Rasmus Højlund,80,"ST",Napoli,Serie A,Denmark
+305,Dušan Vlahović,82,"ST",Juventus,Serie A,Serbia
+306,Jonathan David,82,"ST",Juventus,Serie A,Canada
+307,Moise Kean,84,"ST",Fiorentina,Serie A,Italy
+308,Artem Dovbyk,80,"ST",Roma,Serie A,Ukraine
+309,Ousmane Dembélé,90,"ST,RW",Paris Saint-Germain,Ligue 1,France
+310,Harry Kane,89,"ST",Bayern Munich,Bundesliga,England
+311,Serhou Guirassy,86,"ST",Borussia Dortmund,Bundesliga,Guinea
+312,Cristiano Ronaldo,85,"ST,LW",Al Nassr,Saudi Pro League,Portugal
+313,Karim Benzema,85,"ST",Al Ittihad,Saudi Pro League,France
+314,Ivan Toney,82,"ST",Al Ahli,Saudi Pro League,England
+315,Aymen Hussein,75,"ST",Al Karma,Iraq Stars League,Iraq
+316,Pelé,95,"ST,CM",Santos,Icons,Brazil
+317,Ronaldo Nazário,94,"ST",Real Madrid,Icons,Brazil
+318,Johan Cruyff,94,"ST,LW",Barcelona,Icons,Netherlands
+319,Diego Maradona,95,"ST,CM",Napoli,Icons,Argentina
+320,Thierry Henry,91,"ST,LW",Arsenal,Icons,France
+321,Marco van Basten,92,"ST",Milan,Icons,Netherlands
+322,Eusébio,93,"ST",Benfica,Icons,Portugal
+323,Ferenc Puskás,93,"ST",Real Madrid,Icons,Hungary
+324,Gerd Müller,92,"ST",Bayern Munich,Icons,Germany
+325,Alessandro Del Piero,90,"ST",Juventus,Icons,Italy
+326,Raúl,90,"ST",Real Madrid,Icons,Spain
+327,Didier Drogba,88,"ST",Chelsea,Icons,Ivory Coast
+328,Samuel Eto'o,89,"ST",Barcelona,Icons,Cameroon
+329,Andriy Shevchenko,89,"ST",Milan,Icons,Ukraine
+330,Wayne Rooney,88,"ST",Manchester United,Icons,England
+331,Zlatan Ibrahimović,89,"ST",Milan,Icons,Sweden
+332,Gabriel Batistuta,89,"ST",Fiorentina,Icons,Argentina
+333,Dennis Bergkamp,89,"ST",Arsenal,Icons,Netherlands
+334,Younis Mahmoud,80,"ST",Al Gharafa,Icons,Iraq

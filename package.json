@@ -1,0 +1,1 @@
+{"name":"football-deal-players","private":true,"type":"module","scripts":{"import":"node scripts/import-csv.js","test":"node --test test/*.test.js","dev":"npx wrangler dev","deploy":"npx wrangler deploy"}}
