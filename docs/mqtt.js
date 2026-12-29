@@ -24,5 +24,5 @@ export function connect({ url, user }, topics, { ready, message, closed }) {
     }
   };
   beat = setInterval(() => { if (Date.now() - heard > 45000) end(); else send(new Uint8Array([0xc0, 0])); }, 18000);
-  return { end, publish: (topic, bytes) => send(packet(0x31, [...str(topic), ...bytes])) };
+  return { end, publish: (topic, bytes, keep = true) => send(packet(keep ? 0x31 : 0x30, [...str(topic), ...bytes])) };
 }

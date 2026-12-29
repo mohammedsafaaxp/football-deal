@@ -1,5 +1,6 @@
 import { search, filters } from '../docs/search.js';
 export { Room } from './room.js';
+export { Lobby } from './lobby.js';
 
 let cache;
 async function load(env, url) {
@@ -18,12 +19,13 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    if (url.pathname === '/api/lobby') return request.method === 'POST' ? env.LOBBY.get(env.LOBBY.idFromName('world')).fetch(request) : json({ error: 'POST فقط' }, 405);
     const room = url.pathname.match(/^\/api\/rooms(?:\/([A-HJ-NP-Z2-9]{6}))?$/);
     if (room) {
       if (!room[1] && request.method !== 'POST') return json({ error: 'POST فقط' }, 405);
       const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       const code = room[1] ?? [...crypto.getRandomValues(new Uint8Array(6))].map(n => letters[n % 32]).join('');
-      return env.ROOMS.get(env.ROOMS.idFromName(code)).fetch(new Request('https://room/' + code + (room[1] ? '' : '?create'), request));
+      return env.ROOMS.get(env.ROOMS.idFromName(code)).fetch(new Request('https://room/' + code + (room[1] ? url.search.replace('create', '') : '?create'), request));
     }
     if (request.method !== 'GET') return json({ error: 'GET فقط' }, 405);
     try {

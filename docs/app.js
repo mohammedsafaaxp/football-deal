@@ -1,9 +1,9 @@
-import { call as send, elsewhere } from './net.js?v=3e4a3722';
-import { POSITIONS, FORMATS, MODES, create, play, strength, effective, suits, pool } from './engine.js?v=3e4a3722';
-import { search, filters } from './search.js?v=3e4a3722';
-import { botMove } from './bot.js?v=3e4a3722';
-import { arabic, isArabic, matchesArabic } from './arabic.js?v=3e4a3722';
-import { safe, face, sticker, flag, statsOf, photos, PLACE, LEAGUES } from './card.js?v=3e4a3722';
+import { call as send, elsewhere, seek } from './net.js?v=7d09c140';
+import { POSITIONS, FORMATS, MODES, create, play, strength, effective, suits, pool } from './engine.js?v=7d09c140';
+import { search, filters } from './search.js?v=7d09c140';
+import { botMove } from './bot.js?v=7d09c140';
+import { arabic, isArabic, matchesArabic } from './arabic.js?v=7d09c140';
+import { safe, face, sticker, flag, statsOf, photos, PLACE, LEAGUES } from './card.js?v=7d09c140';
 
 const $ = (q, root = document) => root.querySelector(q), app = $('#app'), toast = $('#toast'), dialog = $('#detail');
 const rooms = $('meta[name=rooms]')?.content !== 'off';
@@ -27,7 +27,7 @@ function home() {
   const old = !state && store.get('fd:game'), options = (name, list, chosen, body) => Object.entries(list).map(([k, v]) => `<label><input type="radio" name="${name}" value="${k}" ${k === chosen ? 'checked' : ''}><span>${body ? body(k, v) : v}</span></label>`).join('');
   const heroes = ['Kylian Mbappé', 'Mohamed Salah', 'Lamine Yamal'].map(n => all.find(p => p.name === n)).filter(Boolean);
   if (invite && !room) { app.innerHTML = `<section class="cover invited"><div class="wrap"><form id="new"><h1>صاحبك ينتظرك!</h1><label class="field">اسمك<input name="a" maxlength="20" autocomplete="nickname" value="${safe(setup.a)}"></label><button class="btn go">ادخل للمباراة</button><p id="wait" role="status"></p><a href="./">أو العب مباراة ثانية</a></form></div></section>`; return; }
-  app.innerHTML = `<section class="cover"><div class="wrap"><div><h1>صفقة الكرة</h1><p>افتح المغلفات، كوّن تشكيلتك، والعب المباراة ضد خصمك.</p><div class="row">${state || old ? button('resume', 'كمّل مباراتك', 'go') : ''}${invite ? '' : `<button class="btn ${state || old ? '' : 'go'}" form="new">ابدأ مباراة</button>${rooms ? button('online', 'العب أونلاين ويا صديق') : ''}`}</div>${rooms && !room && store.get('fd:last') ? `<a class="back" href="?room=${safe(store.get('fd:last'))}#play">ارجع لمباراتك الأونلاين</a>` : ''}</div><div class="fan">${heroes.map(p => sticker(p)).join('')}</div></div></section>
+  app.innerHTML = `<section class="cover"><div class="wrap"><div><h1>صفقة الكرة</h1><p>افتح المغلفات، كوّن تشكيلتك، والعب المباراة ضد خصمك.</p><div class="row">${state || old ? button('resume', 'كمّل مباراتك', 'go') : ''}${rooms ? button('world', 'العب ويه شخص عشوائي', state || old ? '' : 'go') : ''}${invite ? '' : `<button class="btn" form="new">ابدأ مباراة</button>${rooms ? button('online', 'العب ويه صديق أونلاين') : ''}`}</div>${rooms && !room && store.get('fd:last') ? `<a class="back" href="?room=${safe(store.get('fd:last'))}#play">ارجع لمباراتك الأونلاين</a>` : ''}</div><div class="fan">${heroes.map(p => sticker(p)).join('')}</div></div></section>
   <form id="new" class="wrap setup">
   <fieldset><legend>شلون تريد تلعب؟</legend><div class="pick">${options('format', FORMATS, setup.format, (k, v) => `<svg viewBox="0 0 52 52" aria-hidden="true">${ART[k]}</svg><b>${v}</b><small>${ABOUT[k]}</small>`)}</div></fieldset>
   <fieldset id="modes" ${setup.format === 'teams' ? 'hidden' : ''}><legend>منو اللاعبين؟</legend><div class="pills">${options('mode', MODES, setup.mode)}</div></fieldset>
@@ -59,7 +59,7 @@ function lastMove() {
 }
 const won = i => isYou(i) ? 'فزت!' : 'الفايز ' + safe(state.players[i]?.name);
 const score = v => `<div class="score"><span>${safe(state.players[0].name)}</span><b class="num">${safe(v[1])}–${safe(v[0])}</b><span>${safe(state.players[1].name)}</span></div>`;
-const again = () => `<div class="row" style="justify-content:center">${room?.seat ? `<p>ننتظر ${safe(state.players[0].name)} يبدي مباراة ثانية.</p>` : button('rematch', 'العب مرة ثانية', 'go')}<a class="btn" href="#home" data-act="leave">غيّر اللعبة</a></div>`;
+const again = () => state.random ? `<div class="row" style="justify-content:center">${button('world', 'خصم جديد', 'go')}<a class="btn" href="#home" data-act="leave">اطلع</a></div>` : `<div class="row" style="justify-content:center">${room?.seat ? `<p>ننتظر ${safe(state.players[0].name)} يبدي مباراة ثانية.</p>` : button('rematch', 'العب مرة ثانية', 'go')}<a class="btn" href="#home" data-act="leave">غيّر اللعبة</a></div>`;
 function matchView() {
   const m = state.match, over = shown > m.events.length, seen = m.events.slice(0, shown), goals = [0, 1].map(t => seen.filter(e => e.team === t && e.kind === 'goal').length);
   const text = { goal: 'هدف!', save: 'الحارس يتصدى لتسديدة', miss: 'فرصة ضايعة من', post: 'بالقائم من' };
@@ -74,12 +74,13 @@ function guessView() {
 }
 // The invitation stays above the match until the friend is in; the first move does not have to wait for them.
 function invitation() {
-  if (!room || room.seat || room.full) return '';
+  if (!room || room.seat || room.full || state.random) return '';
   return `<section class="invitation" aria-label="دعوة صاحبك"><div><b>دز الرابط لصاحبك</b><span>${mine() ? 'العب دورك هسه، وهو يكمّل لما يدخل.' : 'هسه دوره. ننتظره يفتح الرابط ويدخل.'}</span></div><input id="link" class="text" readonly dir="ltr" aria-label="رابط الدعوة" value="${safe(location.origin + location.pathname + '?room=' + room.code)}"><div class="row">${navigator.share ? button('share', 'دز الرابط', 'go small') : ''}${button('copy', 'انسخ الرابط', navigator.share ? 'small' : 'go small')}</div></section>`;
 }
 function stage() {
   const s = state, p = s.players[s.turn], foe = s.players[1 - s.turn], active = mine();
-  const turn = `<span class="turn${s.turn ? ' b' : ''}">${active && (room || versus === 'bot' || isYou(s.turn)) ? 'دورك' : 'دور ' + safe(p.name)}</span>`;
+  const time = s.random && s.phase !== 'finished' ? '<p id="clock" class="clock" aria-live="off"></p>' : '';
+  const turn = `${time}<span class="turn${s.turn ? ' b' : ''}">${active && (room || versus === 'bot' || isYou(s.turn)) ? 'دورك' : 'دور ' + safe(p.name)}</span>`;
   if (s.phase === 'finished' && s.match) return matchView();
   if (s.phase === 'finished') { const [a, b] = s.players.map(x => x.score); return `<h2>${a === b ? 'تعادل' : won(a > b ? 0 : 1)}</h2>${score([a, b])}${lastMove()}${again()}`; }
   if (s.phase === 'guess') return `${turn}<h2>اللغز ${s.round + 1} من 5</h2>${score(s.players.map(x => x.score))}${guessView()}${lastMove()}`;
@@ -103,7 +104,7 @@ function match() {
   const auto = s.phase === 'steal' ? (target === null ? 1 - s.turn : s.turn) : s.format === 'trap' && s.phase !== 'shield' ? 1 - s.turn : s.turn, view = look ?? auto;
   const focus = app.contains(document.activeElement) ? document.activeElement.dataset.act : null;
   app.innerHTML = `${room && !room.linked ? '<p class="wrap offline" role="status">جاري الاتصال…</p>' : ''}<div class="wrap">${invitation()}</div><div class="wrap table${plain ? ' only' : ''}">${plain ? '' : squad(0, view)}<section class="stage" aria-live="polite">${stage()}</section>${plain ? '' : squad(1, view)}${plain ? '' : `<div class="tabs">${s.players.map((p, i) => `<button type="button" data-act="look" data-i="${i}" aria-pressed="${view === i}">${safe(p.name)}</button>`).join('')}</div>`}</div>`;
-  const big = $('.sticker.big', app), key = big ? s.round + $('.who b', big).textContent : ''; if (big && key !== lastCard) big.classList.add('fresh'); lastCard = key;
+  tick(); const big = $('.sticker.big', app), key = big ? s.round + $('.who b', big).textContent : ''; if (big && key !== lastCard) big.classList.add('fresh'); lastCard = key;
   if (focus || heldFocus) { const next = $('.stage .btn.go', app) ?? $('.stage button:not(:disabled)', app), title = $('.stage h2', app); heldFocus = !next; if (title) title.tabIndex = -1; (next ?? title)?.focus({ preventScroll: true }); }
   if (timer) return;
   if (s.phase === 'finished' && s.match && shown <= s.match.events.length) timer = setTimeout(() => { timer = null; shown++; route(); }, 750);
@@ -151,9 +152,22 @@ const seat = {
   async find(code) { const own = sessionStorage.getItem('fd:room:' + code); this.second = await elsewhere(code); return own || store.get((this.second ? 'fd:room2:' : 'fd:room:') + code); } };
 function accept(d) { room = { code: d.code, seat: d.seat, version: d.version, token: d.token ?? room?.token, full: d.full, linked: d.linked, names: d.state.players.map(p => p.name) };
   seat.save(d.code, room.token); store.set('fd:last', d.state.phase === 'finished' ? null : d.code);
-  state = d.state; state.players.forEach((p, i) => { p.name ||= i === d.seat ? DEFAULT : 'صاحبك'; }); // a player without a name is "you" on their own screen only
+  if (d.version !== clock.version || d.full !== clock.full || d.code !== clock.code) clock = { code: d.code, version: d.version, full: d.full, at: Date.now() };
+  state = d.state; state.players.forEach((p, i) => { if (state.random) p.name = plainName(p.name); p.name ||= i === d.seat ? DEFAULT : state.random ? 'خصمك' : 'صاحبك'; }); // a player without a name is "you" on their own screen only
 }
-const push = next => { const s = structuredClone(next); s.players.forEach((p, i) => { p.name = room.names[i]; }); return call('PUT', room.code, { version: room.version, state: s }); };
+// Strangers see each other's names: letters only, so that nobody can send a link or a number.
+const plainName = n => String(n ?? '').replace(/[^\p{L}\p{M} ]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+const push = (next, cover) => { const s = structuredClone(next); s.players.forEach((p, i) => { p.name = room.names[i]; }); if (s.random) { s.away = [...(s.away ?? [false, false])]; s.away[cover ? 1 - room.seat : room.seat] = !!cover; } return call('PUT', room.code, { version: room.version, state: s, cover }); };
+// Between strangers every move has a time limit. When it runs out the computer moves for the missing player.
+const LIMIT = 45; let clock = { at: 0 };
+async function tick() {
+  if (!room || !state?.random || !room.full || state.phase === 'finished' || busy) return;
+  const left = LIMIT - Math.floor((Date.now() - clock.at) / 1000), gone = state.away?.[state.turn], me = mine(), box = $('#clock');
+  if (box) box.textContent = me ? (left > 0 ? `باقي ${left} ثانية` : 'خلص وقتك. الكمبيوتر يلعب بدالك.') : gone ? 'خصمك طلع. الكمبيوتر يكمّل بداله.' : left > 0 ? `باقي لخصمك ${left} ثانية` : 'خصمك تأخر. الكمبيوتر يلعب بداله.';
+  if (me || left > (gone ? LIMIT - 2 : -2)) return;
+  busy = true;
+  try { accept(await push(play(state, botMove(state, pool(all, state.mode).map(p => p.name)), all), true)); target = null; look = null; if (location.hash === '#play') route(); } catch { clock.at += 3000; } finally { busy = false; }
+}
 async function move(action) {
   if (busy || !state) return; busy = true;
   try {
@@ -169,7 +183,7 @@ async function poll() {
   polling = true;
   try {
     const { code, version, full, linked } = room, d = await call('GET', code); if (busy || room?.code !== code) return;
-    if (d.version > version || d.full !== full || d.linked !== linked) { const moved = d.version > version, over = state.phase === 'finished'; if (d.full && !full && !d.seat) tell(d.state.players[1].name + ' دخل للمباراة.'); accept(d); if (moved) { target = null; look = null; if (over) reset(); } if (location.hash === '#play') route(); }
+    if (d.version > version || d.full !== full || d.linked !== linked) { const moved = d.version > version, over = state.phase === 'finished'; if (d.full && !full && !d.seat && !state.random) tell(d.state.players[1].name + ' دخل للمباراة.'); accept(d); if (moved) { target = null; look = null; if (over) reset(); } if (location.hash === '#play') route(); }
     lost = 0;
   } catch (e) { if (e.status || ++lost === 3) tell(e.message); } finally { polling = false; }
 }
@@ -182,9 +196,33 @@ function lobby() {
   const games = Object.entries(FORMATS).map(([k, v]) => `<option value="${k}" ${setup.format === k ? 'selected' : ''}>${v}</option>`).join('');
   dialog.innerHTML = `<div class="ask"><h2 id="who-name">العب أونلاين</h2><form id="open" class="lobby"><label class="field">اسمك<input name="a" maxlength="20" autocomplete="nickname" value="${safe(setup.a)}"></label><label class="field">اللعبة<select name="format">${games}</select></label><button class="btn go">سوّي غرفة</button></form><form id="enter" class="lobby"><label class="field">عندك رابط من صاحبك؟<input name="link" autocomplete="off" required placeholder="الصق الرابط هنا"></label><button class="btn">ادخل للغرفة</button></form></div>`; dialog.showModal();
 }
+let hunt = null;
+function world() {
+  const games = Object.entries(FORMATS).map(([k, v]) => `<option value="${k}" ${setup.format === k ? 'selected' : ''}>${v}</option>`).join('');
+  dialog.innerHTML = `<div class="ask"><h2 id="who-name">العب ويه شخص عشوائي</h2><form id="find" class="lobby"><label class="field">اسمك<input name="a" maxlength="14" autocomplete="nickname" value="${safe(plainName(setup.a))}"></label><p class="soft">خصمك شخص ما تعرفه، ويشوف اسمك. اكتب لقب مو اسمك الكامل.</p><label class="field">اللعبة<select name="format">${games}</select></label><p class="soft">إذا خصمك ينتظر قبلك، تلعبون لعبته.</p><button class="btn go">دوّر على خصم</button></form></div>`; dialog.showModal();
+}
+async function find() {
+  hunt?.abort(); const mine = hunt = new AbortController(), signal = mine.signal, since = Date.now(); 
+  dialog.innerHTML = `<div class="ask seeking"><h2 id="who-name">ندوّر على خصم</h2><div class="balls" aria-hidden="true"><i></i><i></i><i></i></div><p id="seek" role="status">خلي الصفحة مفتوحة.</p><div class="row" id="seek-more">${button('stop', 'إلغاء')}</div></div>`; if (!dialog.open) dialog.showModal();
+  const slow = setTimeout(() => { $('#seek').textContent = 'ماكو أحد ينتظر هسه. نستمر ندوّر، أو العب ضد الكمبيوتر.'; $('#seek-more').insertAdjacentHTML('afterbegin', button('solo', 'العب ضد الكمبيوتر', 'go')); }, 25000);
+  const name = plainName(setup.a); reset(); room = null; versus = 'online';
+  const enter = d => { accept(d); history.replaceState(null, '', location.pathname + '?room=' + d.code); };
+  try {
+    const found = await seek({ signal,
+      make: async () => {
+        const fresh = play(create(setup.format, setup.mode, [name, '']), { type: 'start' }, all); fresh.random = true; const d = await send('POST', '', { state: fresh });
+        return { code: d.code, joined: async () => { for (const end = Date.now() + 12000; Date.now() < end && !signal.aborted;) { const now = await send('GET', d.code, null, d.token); if (now.full) { enter({ ...now, token: d.token }); return true; } await new Promise(ok => setTimeout(ok, 500)); } return false; } };
+      },
+      join: async code => { try { const d = await send('POST', code, { name }); if (!d.state.random || signal.aborted) return false; enter(d); return true; } catch { return false; } } });
+    if (!found) return;
+    clock.at = Date.now(); dialog.close(); go('#play'); tell(`لقينا خصم: ${state.players[1 - room.seat].name}`);
+  } catch (e) { dialog.close(); tell(e.message); } finally { clearTimeout(slow); if (hunt === mine) hunt = null; }
+}
+dialog.addEventListener('close', () => { hunt?.abort(); });
 dialog.addEventListener('submit', async e => {
   e.preventDefault(); const f = new FormData(e.target), b = e.target.querySelector('.btn');
   if (e.target.id === 'enter') { const code = String(f.get('link')).toUpperCase().match(/(?:ROOM=|^\s*)((?:[A-HJ-NP-Z2-9]{10}|[A-HJ-NP-Z2-9]{6}))(?![A-Z0-9])/)?.[1]; if (code) location.href = location.pathname + '?room=' + code; else tell('الرابط مو كامل. انسخه مرة ثانية من صاحبك.'); return; }
+  if (e.target.id === 'find') { Object.assign(setup, { a: f.get('a'), format: f.get('format') }); store.set('fd:setup', setup); return find(); }
   if (busy) return; busy = true; b.disabled = true;
   Object.assign(setup, { a: f.get('a'), format: f.get('format'), rival: 'online' }); store.set('fd:setup', setup);
   try { await begin(); dialog.close(); } catch (err) { tell(err.message); } finally { busy = false; b.disabled = false; }
@@ -227,10 +265,11 @@ app.addEventListener('submit', async e => {
   } catch (err) { tell(err.message); } finally { busy = false; }
 });
 document.addEventListener('click', async e => {
-  if (e.target === dialog) return dialog.close();
+  if (e.target === dialog) { if (!hunt) dialog.close(); return; }
   const b = e.target.closest('[data-act]'); if (!b) return; const act = b.dataset.act, index = Number(b.dataset.i);
   if (dialog.contains(b)) dialog.close();
-  if (act === 'online') return lobby();
+  if (act === 'online') return lobby(); if (act === 'world') return world(); if (act === 'stop') return;
+  if (act === 'solo') { setup.rival = 'bot'; return begin().catch(err => tell(err.message)); }
   if (act === 'fresh') return begin().catch(err => tell(err.message));
   if (act === 'resume') { if (!state) { const old = store.get('fd:game'); if (!old) return home(); state = old.state; versus = old.versus; } go('#play'); }
   else if (act === 'rematch') { if (room) rematch(); else begin().catch(err => tell(err.message)); }
@@ -248,5 +287,5 @@ try {
   const [list, faces] = await Promise.all(['players.json', 'faces.json'].map(f => fetch(f, { cache: 'no-cache' }).then(r => { if (!r.ok) throw Error(f); return r.json(); }))); all = list; Object.assign(photos, faces);
   const token = invite && await seat.find(invite); if (token) { room = { code: invite, token }; try { accept(await call('GET', invite)); history.replaceState(null, '', location.pathname + location.search + '#play'); } catch (e) { room = null; tell(e.message); } }
   if (location.hash === '#play' && !state) { const old = store.get('fd:game'); if (old) { state = old.state; versus = old.versus; } }
-  route(); setInterval(poll, 1000);
+  route(); setInterval(() => { poll(); tick(); }, 1000);
 } catch { app.innerHTML = '<p class="wrap" style="padding-block:40px">ما قدرنا نحمّل اللاعبين. حدّث الصفحة.</p>'; }
