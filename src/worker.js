@@ -1,4 +1,4 @@
-import { search, filters } from '../docs/search.js';
+import { search, filters } from '../public/search.js';
 export { Room } from './room.js';
 export { Lobby } from './lobby.js';
 

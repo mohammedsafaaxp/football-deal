@@ -1,4 +1,4 @@
-// node scripts/import-csv.js players.csv  ->  docs/players.json
+// node scripts/import-csv.js players.csv  ->  public/players.json
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
@@ -53,6 +53,6 @@ export function convert(text) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (!process.argv[2]) { console.error('Usage: npm run import -- players.csv'); process.exit(2); }
   const { players, skipped, absent } = convert(readFileSync(process.argv[2], 'utf8'));
-  writeFileSync(new URL('../docs/players.json', import.meta.url), JSON.stringify(players));
+  writeFileSync(new URL('../public/players.json', import.meta.url), JSON.stringify(players));
   console.log(`${players.length} players, ${skipped} rows skipped, columns not found: ${absent.join(', ') || 'none'}`);
 }

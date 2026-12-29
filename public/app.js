@@ -1,9 +1,9 @@
-import { call as send, elsewhere, seek } from './net.js?v=7d09c140';
-import { POSITIONS, FORMATS, MODES, create, play, strength, effective, suits, pool } from './engine.js?v=7d09c140';
-import { search, filters } from './search.js?v=7d09c140';
-import { botMove } from './bot.js?v=7d09c140';
-import { arabic, isArabic, matchesArabic } from './arabic.js?v=7d09c140';
-import { safe, face, sticker, flag, statsOf, photos, PLACE, LEAGUES } from './card.js?v=7d09c140';
+import { call as send, elsewhere, seek } from './net.js?v=7467b009';
+import { POSITIONS, FORMATS, MODES, create, play, strength, effective, suits, pool } from './engine.js?v=7467b009';
+import { search, filters } from './search.js?v=7467b009';
+import { botMove } from './bot.js?v=7467b009';
+import { arabic, isArabic, matchesArabic } from './arabic.js?v=7467b009';
+import { safe, face, sticker, flag, statsOf, photos, PLACE, LEAGUES } from './card.js?v=7467b009';
 
 const $ = (q, root = document) => root.querySelector(q), app = $('#app'), toast = $('#toast'), dialog = $('#detail');
 const rooms = $('meta[name=rooms]')?.content !== 'off';

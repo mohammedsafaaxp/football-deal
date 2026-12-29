@@ -40,5 +40,5 @@ const { convert } = await import('../scripts/import-csv.js');
 const icons = convert(readFileSync(new URL('players.csv', import.meta.url), 'utf8')).players.filter(p => p.league === 'Icons')
   .map(({ id, name, rating, positions, club, league, nation }) => ({ id: 'icon-' + id, name, rating, positions, club, league, nation, estimated: true }));
 const list = [...players.values(), ...icons].sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name));
-writeFileSync(new URL('../docs/players.json', import.meta.url), JSON.stringify(list));
+writeFileSync(new URL('../public/players.json', import.meta.url), JSON.stringify(list));
 console.log(`DONE ${players.size} current + ${icons.length} retired. Problems: ${problems.join('; ') || 'none'}`);

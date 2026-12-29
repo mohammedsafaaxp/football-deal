@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { create, play, MODES, POSITIONS } from '../docs/engine.js';
-const all = JSON.parse(readFileSync(new URL('../docs/players.json', import.meta.url)));
+import { create, play, MODES, POSITIONS } from '../public/engine.js';
+const all = JSON.parse(readFileSync(new URL('../public/players.json', import.meta.url)));
 function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function game(format, mode, seed) {
   const rnd = rng(seed), r = n => Math.floor(rnd() * n);
@@ -39,7 +39,7 @@ test('illegal moves are refused', () => {
   for (const a of [{ type: 'bid', amount: 0 }, { type: 'bid', amount: 101 }, { type: 'bid', amount: 1.5 }, { type: 'withdraw' }, { type: 'free' }, { type: 'open', index: 0 }]) assert.throws(() => play(s, a, all));
 });
 test('Arabic names work in guesses and search', async () => {
-  const { search } = await import('../docs/search.js');
+  const { search } = await import('../public/search.js');
   assert.equal(search(all, new URLSearchParams({ q: 'محمد صلاح' })).players[0].name, 'Mohamed Salah');
   const s = play(create('guess', 'mixed', ['A', 'B']), { type: 'start' }, all); s.secret = all.find(p => p.name === 'Mohamed Salah');
   assert.equal(play(s, { type: 'guess', text: 'صلاح' }, all).players[0].score, 1);

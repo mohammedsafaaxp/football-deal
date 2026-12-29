@@ -1,6 +1,6 @@
 """Finds a free Wikipedia photo for each player and records its address, author and licence.
 A photo is used only when the article is about a footballer whose birth year fits the player's age.
-The site shows the photos straight from Wikimedia, so nothing is downloaded. Output: docs/faces.json."""
+The site shows the photos straight from Wikimedia, so nothing is downloaded. Output: public/faces.json."""
 import json, re, sys, time, urllib.parse, urllib.request, urllib.error, os, unicodedata
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = {'User-Agent': 'football-game-photo-import/1.0 (python-urllib)'}
@@ -15,7 +15,7 @@ def get(url, tries=12):
 def api(host, **q):
     q.update(action='query', format='json', formatversion='2'); return json.loads(get(f'https://{host}/w/api.php?' + urllib.parse.urlencode(q)))
 LOWEST = int(sys.argv[1]) if len(sys.argv) > 1 else 78  # python3 data/fetch-photos.py 60
-players = [p for p in json.load(open(ROOT + '/docs/players.json')) if p['rating'] >= LOWEST]
+players = [p for p in json.load(open(ROOT + '/public/players.json')) if p['rating'] >= LOWEST]
 def fits(p, page):
     d = page.get('description') or ''
     if not re.search('football|soccer', d, re.I) or 'women' in d.lower() or not page.get('pageimage') or not page.get('thumbnail'): return False
@@ -69,4 +69,4 @@ for p in players:
     f = found.get(p['id']); c = f and credit.get(f['file'].replace('_', ' '))
     if not c: continue
     out[p['id']] = [f['url'], c['by'], c['license'], c['page']]
-json.dump(out, open(ROOT + '/docs/faces.json', 'w'), ensure_ascii=False, separators=(',', ':')); print('DONE', len(out), 'of', len(players), flush=True)
+json.dump(out, open(ROOT + '/public/faces.json', 'w'), ensure_ascii=False, separators=(',', ':')); print('DONE', len(out), 'of', len(players), flush=True)

@@ -1,12 +1,12 @@
-"""Downloads the photos listed in docs/faces.json and keeps a small copy of each in docs/photos/, so the site
+"""Downloads the photos listed in public/faces.json and keeps a small copy of each in public/photos/, so the site
 does not depend on another server. Waits when Wikimedia asks it to. Can be stopped and run again."""
 import io, json, os, time, urllib.error, urllib.request
 from PIL import Image, ImageOps
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = ROOT + '/docs/photos'; os.makedirs(OUT, exist_ok=True)
-faces = json.load(open(ROOT + '/docs/faces.json')); UA = {'User-Agent': 'football-game-photo-import/1.0 (python-urllib)'}
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = ROOT + '/public/photos'; os.makedirs(OUT, exist_ok=True)
+faces = json.load(open(ROOT + '/public/faces.json')); UA = {'User-Agent': 'football-game-photo-import/1.0 (python-urllib)'}
 def mark():
     for i, f in faces.items(): f[4:] = [1] if os.path.exists(f'{OUT}/{i}.webp') else []
-    json.dump(faces, open(ROOT + '/docs/faces.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(faces, open(ROOT + '/public/faces.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 mark()
 for i, f in faces.items():
     path = f'{OUT}/{i}.webp'
