@@ -1,12 +1,12 @@
-import { call as send, elsewhere } from './net.js';
-import { POSITIONS, FORMATS, MODES, create, play, strength, effective, suits, pool } from './engine.js';
-import { search, filters } from './search.js';
-import { botMove } from './bot.js';
-import { arabic, isArabic, matchesArabic } from './arabic.js';
-import { safe, face, sticker, flag, statsOf, photos, PLACE, LEAGUES } from './card.js';
+import { call as send, elsewhere } from './net.js?v=bb3ccef8';
+import { POSITIONS, FORMATS, MODES, create, play, strength, effective, suits, pool } from './engine.js?v=bb3ccef8';
+import { search, filters } from './search.js?v=bb3ccef8';
+import { botMove } from './bot.js?v=bb3ccef8';
+import { arabic, isArabic, matchesArabic } from './arabic.js?v=bb3ccef8';
+import { safe, face, sticker, flag, statsOf, photos, PLACE, LEAGUES } from './card.js?v=bb3ccef8';
 
 const $ = (q, root = document) => root.querySelector(q), app = $('#app'), toast = $('#toast'), dialog = $('#detail');
-const rooms = $('meta[name=rooms]')?.content === 'on';
+const rooms = $('meta[name=rooms]')?.content !== 'off';
 const invite = rooms ? new URL(location.href).searchParams.get('room')?.toUpperCase() : null;
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { /* the game works without it */ } } };
 const ABOUT = { boxes: 'افتح مغلف لكل مركز. ما عجبك؟ عندك فرصة ثانية وحدة.', auction: 'كل واحد وياه 100 مليون، وتزايدون على نفس اللاعب.', trap: 'اللاعب اللي تثبّته يروح لتشكيلة خصمك.', guess: 'خمس ألغاز، وكل غلطة تكشف تلميح.', teams: 'اختار نادي أو منتخب، ويطلعلك لاعب منه.' };
@@ -72,10 +72,14 @@ function guessView() {
   return `<ul class="clues">${clues.map(([k, v], i) => i < state.clues ? `<li><span>${k}</span><b><bdi>${safe(v)}</bdi></b></li>` : `<li class="shut"><span>${k}</span><span>مخفي</span></li>`).join('')}</ul>
   ${mine() ? `<form id="guess" class="guess"><input class="text" id="guess-name" name="text" list="known" required maxlength="60" autocomplete="off" aria-label="اسم اللاعب" placeholder="مثلاً Salah أو محمد صلاح"><button class="btn go">خمّن</button><datalist id="known"></datalist></form>` : ''}${state.guesses.length ? `<p class="last">مو هذول: ${state.guesses.map(g => `<bdi>${safe(g.text)}</bdi>`).join('، ')}</p>` : ''}`;
 }
+// The invitation stays above the match until the friend is in; the first move does not have to wait for them.
+function invitation() {
+  if (!room || room.seat || room.full) return '';
+  return `<section class="invitation" aria-label="دعوة صاحبك"><div><b>دز الرابط لصاحبك</b><span>${mine() ? 'العب دورك هسه، وهو يكمّل لما يدخل.' : 'هسه دوره. ننتظره يفتح الرابط ويدخل.'}</span></div><input id="link" class="text" readonly dir="ltr" aria-label="رابط الدعوة" value="${safe(location.origin + location.pathname + '?room=' + room.code)}"><div class="row">${navigator.share ? button('share', 'دز الرابط', 'go small') : ''}${button('copy', 'انسخ الرابط', navigator.share ? 'small' : 'go small')}</div></section>`;
+}
 function stage() {
   const s = state, p = s.players[s.turn], foe = s.players[1 - s.turn], active = mine();
   const turn = `<span class="turn${s.turn ? ' b' : ''}">${active && (room || versus === 'bot' || isYou(s.turn)) ? 'دورك' : 'دور ' + safe(p.name)}</span>`;
-  if (s.phase === 'waiting') return `<h2>دز الرابط لصاحبك</h2><p>دزه، وبعدين <b>ارجع لهاي الصفحة وخليها مفتوحة</b>. أول ما يدخل صاحبك تبدي المباراة وحدها.</p><input id="link" class="text" readonly dir="ltr" aria-label="رابط الدعوة" value="${safe(location.origin + location.pathname + '?room=' + room.code)}"><div class="row">${navigator.share ? button('share', 'دز الرابط', 'go') : ''}${button('copy', 'انسخ الرابط', navigator.share ? '' : 'go')}</div><p class="waiting" role="status">ننتظر صاحبك يدخل…</p>`;
   if (s.phase === 'finished' && s.match) return matchView();
   if (s.phase === 'finished') { const [a, b] = s.players.map(x => x.score); return `<h2>${a === b ? 'تعادل' : won(a > b ? 0 : 1)}</h2>${score([a, b])}${lastMove()}${again()}`; }
   if (s.phase === 'guess') return `${turn}<h2>اللغز ${s.round + 1} من 5</h2>${score(s.players.map(x => x.score))}${guessView()}${lastMove()}`;
@@ -95,10 +99,10 @@ function stage() {
   <div class="packs${sides ? ' sides' : ''}">${s.boxes.map((b, i) => `<button type="button" class="${sides ? 'side' : 'pack'}${i === s.declined ? ' gone' : ''}" data-act="open" data-i="${i}" ${active && i !== s.declined ? '' : 'disabled'} ${sides ? '' : `aria-label="مغلف ${i + 1}"`}>${sides ? `${b.kind === 'منتخب' && flag(b.label) ? `<i>${flag(b.label)}</i>` : ''}<bdi>${safe(b.label)}</bdi><small>${safe(b.kind)}</small>` : `<span>${i + 1}</span>`}</button>`).join('')}</div>${lastMove()}`;
 }
 function match() {
-  const s = state, plain = s.phase === 'waiting' || s.format === 'guess';
+  const s = state, plain = s.format === 'guess';
   const auto = s.phase === 'steal' ? (target === null ? 1 - s.turn : s.turn) : s.format === 'trap' && s.phase !== 'shield' ? 1 - s.turn : s.turn, view = look ?? auto;
   const focus = app.contains(document.activeElement) ? document.activeElement.dataset.act : null;
-  app.innerHTML = `<div class="wrap table${plain ? ' only' : ''}">${plain ? '' : squad(0, view)}<section class="stage" aria-live="polite">${stage()}</section>${plain ? '' : squad(1, view)}${plain ? '' : `<div class="tabs">${s.players.map((p, i) => `<button type="button" data-act="look" data-i="${i}" aria-pressed="${view === i}">${safe(p.name)}</button>`).join('')}</div>`}</div>`;
+  app.innerHTML = `${room && !room.linked ? '<p class="wrap offline" role="status">جاري الاتصال…</p>' : ''}<div class="wrap">${invitation()}</div><div class="wrap table${plain ? ' only' : ''}">${plain ? '' : squad(0, view)}<section class="stage" aria-live="polite">${stage()}</section>${plain ? '' : squad(1, view)}${plain ? '' : `<div class="tabs">${s.players.map((p, i) => `<button type="button" data-act="look" data-i="${i}" aria-pressed="${view === i}">${safe(p.name)}</button>`).join('')}</div>`}</div>`;
   const big = $('.sticker.big', app), key = big ? s.round + $('.who b', big).textContent : ''; if (big && key !== lastCard) big.classList.add('fresh'); lastCard = key;
   if (focus || heldFocus) { const next = $('.stage .btn.go', app) ?? $('.stage button:not(:disabled)', app), title = $('.stage h2', app); heldFocus = !next; if (title) title.tabIndex = -1; (next ?? title)?.focus({ preventScroll: true }); }
   if (timer) return;
@@ -143,9 +147,9 @@ function credits() {
 const call = (method, code, body) => send(method, code, body, room?.token);
 // The seat in a room: kept per tab, and also for later visits unless another tab of this browser already plays the other side.
 const seat = {
-  second: false, save(code, token) { sessionStorage.setItem('fd:room:' + code, token); if (!this.second) store.set('fd:room:' + code, token); },
-  async find(code) { const own = sessionStorage.getItem('fd:room:' + code); this.second = await elsewhere(code); return own || (this.second ? null : store.get('fd:room:' + code)); } };
-function accept(d) { room = { code: d.code, seat: d.seat, version: d.version, token: d.token ?? room?.token }; seat.save(d.code, room.token); state = d.state; }
+  second: false, save(code, token) { sessionStorage.setItem('fd:room:' + code, token); store.set((this.second ? 'fd:room2:' : 'fd:room:') + code, token); },
+  async find(code) { const own = sessionStorage.getItem('fd:room:' + code); this.second = await elsewhere(code); return own || store.get((this.second ? 'fd:room2:' : 'fd:room:') + code); } };
+function accept(d) { room = { code: d.code, seat: d.seat, version: d.version, token: d.token ?? room?.token, full: d.full, linked: d.linked }; seat.save(d.code, room.token); state = d.state; }
 async function move(action) {
   if (busy || !state) return; busy = true;
   try {
@@ -157,8 +161,13 @@ async function move(action) {
 }
 let lost = 0, polling = false;
 async function poll() {
-  if (!room || busy || polling || !state || state.phase === 'finished' || (mine() && state.phase !== 'waiting')) return;
-  polling = true; try { const at = room.version, d = await call('GET', room.code); if (!busy && d.version > at) { accept(d); look = null; if (location.hash === '#play') route(); } } catch (e) { if (e.status || ++lost === 2) tell(e.message); return; } finally { polling = false; } lost = 0;
+  if (!room || busy || polling || !state || state.phase === 'finished' && room.full) return;
+  polling = true;
+  try {
+    const { code, version, full, linked } = room, d = await call('GET', code); if (busy || room?.code !== code) return;
+    if (d.version > version || d.full !== full || d.linked !== linked) { const moved = d.version > version; if (d.full && !full && !d.seat) tell(d.state.players[1].name + ' دخل للمباراة.'); accept(d); if (moved) { target = null; look = null; } if (location.hash === '#play') route(); }
+    lost = 0;
+  } catch (e) { if (e.status || ++lost === 3) tell(e.message); } finally { polling = false; }
 }
 const up = () => $('.stage')?.scrollIntoView({ block: 'start' });
 function reset() { clearTimeout(timer); timer = null; shown = 0; target = null; look = null; }
@@ -169,7 +178,7 @@ async function begin() {
   reset(); const { format, mode, rival } = setup, a = setup.a.trim() || 'إنت', b = rival === 'bot' ? 'الكمبيوتر' : setup.b.trim() || 'صاحبك';
   if (room) { room = null; history.replaceState(null, '', location.pathname); }
   versus = rival; const fresh = create(format, mode, [a, b]);
-  if (rival === 'online') { accept(await call('POST', '', { state: fresh })); history.replaceState(null, '', location.pathname + '?room=' + room.code); } else state = play(fresh, { type: 'start' }, all);
+  if (rival === 'online') { accept(await call('POST', '', { state: play(fresh, { type: 'start' }, all) })); history.replaceState(null, '', location.pathname + '?room=' + room.code); } else state = play(fresh, { type: 'start' }, all);
   saveGame(); go('#play');
 }
 function go(hash) { if (location.hash === hash) route(); else location.hash = hash; scrollTo(0, 0); }
@@ -193,9 +202,8 @@ app.addEventListener('submit', async e => {
   try {
     if (!invite || room) { if (state && state.phase !== 'finished' || !state && store.get('fd:game')) { ask(); return; } return await begin(); }
     const b = $('#new .go'), wait = $('#wait'); b.disabled = true; b.textContent = 'جاري الدخول…';
-    const slow = setTimeout(() => { wait.textContent = 'ننتظر صاحبك يرجع لصفحة اللعبة. خلي هاي الصفحة مفتوحة، وتدخل وحدك.'; }, 5000);
-    try { accept(await call('POST', invite, {})); } catch (e) { b.disabled = false; b.textContent = 'ادخل للمباراة'; wait.textContent = e.message; throw e; } finally { clearTimeout(slow); } const s = structuredClone(state); s.players[1].name = setup.a.trim() || 'صاحبك';
-    if (s.phase === 'waiting') accept(await call('PUT', invite, { version: room.version, state: play(s, { type: 'start' }, all) }));
+    const slow = setTimeout(() => { wait.textContent = 'بعدنا نحاول. خلي هاي الصفحة مفتوحة.'; }, 5000);
+    try { accept(await call('POST', invite, { name: setup.a.trim() || 'صاحبك' })); } catch (e) { b.disabled = false; b.textContent = 'ادخل للمباراة'; wait.textContent = e.message; throw e; } finally { clearTimeout(slow); }
     go('#play');
   } catch (err) { tell(err.message); } finally { busy = false; }
 });
@@ -215,14 +223,14 @@ document.addEventListener('click', async e => {
   else if (act === 'give') move({ type: 'steal', index: target, give: index }); else if (act === 'bid') move({ type: 'bid', amount: index });
   else if (act === 'result') { clearTimeout(timer); timer = null; shown = state.match.events.length + 1; route(); }
   else if (act === 'share') navigator.share({ title: 'صفقة الكرة', text: 'تعال نلعب صفقة الكرة', url: $('#link').value }).catch(() => {});
-  else if (act === 'copy') { const link = $('#link'); try { await navigator.clipboard.writeText(link.value); tell('اننسخ الرابط.'); } catch { link.select(); } }
+  else if (act === 'copy') { const link = $('#link'); try { await navigator.clipboard.writeText(link.value); tell('اننسخ الرابط.'); } catch { prompt('انسخ الرابط', link.value); } }
   else if (act === 'about') about(page[index]); else if (act === 'page') { wanted.page += index; fill(); scrollTo(0, 0); }
   else if (act === 'more') $('#filters').classList.toggle('open'); else if (act === 'clear') { for (const k of ['q', 'position', 'league', 'club', 'nation']) delete wanted[k]; wanted.page = 1; album(); }
   else move({ type: act, index });
 });
 try {
-  const [list, faces] = await Promise.all(['players.json', 'faces.json'].map(f => fetch(f).then(r => { if (!r.ok) throw Error(f); return r.json(); }))); all = list; Object.assign(photos, faces);
+  const [list, faces] = await Promise.all(['players.json', 'faces.json'].map(f => fetch(f, { cache: 'no-cache' }).then(r => { if (!r.ok) throw Error(f); return r.json(); }))); all = list; Object.assign(photos, faces);
   const token = invite && await seat.find(invite); if (token) { room = { code: invite, token }; try { accept(await call('GET', invite)); history.replaceState(null, '', location.pathname + location.search + '#play'); } catch (e) { room = null; tell(e.message); } }
   if (location.hash === '#play' && !state) { const old = store.get('fd:game'); if (old) { state = old.state; versus = old.versus; } }
-  route(); setInterval(poll, 1800);
+  route(); setInterval(poll, 1000);
 } catch { app.innerHTML = '<p class="wrap" style="padding-block:40px">ما قدرنا نحمّل اللاعبين. حدّث الصفحة.</p>'; }
