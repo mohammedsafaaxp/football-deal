@@ -5,7 +5,7 @@ import { arabic, isArabic, matchesArabic } from './arabic.js';
 import { safe, face, sticker, flag, statsOf, photos, PLACE, LEAGUES } from './card.js';
 
 const $ = (q, root = document) => root.querySelector(q), app = $('#app'), toast = $('#toast'), dialog = $('#detail');
-const rooms = $('meta[name=rooms]')?.content === 'on'; // online rooms need the Worker
+const rooms = $('meta[name=rooms]')?.content === 'on' && !location.hostname.endsWith('.github.io'); // online rooms need the Worker, which GitHub Pages cannot run
 const invite = rooms ? new URL(location.href).searchParams.get('room')?.toUpperCase() : null;
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { /* the game works without it */ } } };
 const ABOUT = { boxes: 'افتح مغلف لكل مركز. ما عجبك؟ عندك فرصة ثانية وحدة.', auction: 'كل واحد وياه 100 مليون، وتزايدون على نفس اللاعب.', trap: 'اللاعب اللي تثبّته يروح لتشكيلة خصمك.', guess: 'خمس ألغاز، وكل غلطة تكشف تلميح.', teams: 'اختار نادي أو منتخب، ويطلعلك لاعب منه.' };

@@ -7,6 +7,7 @@
 - **الاختبارات:** `npm test`
 - **تحديث اللاعبين الحاليين:** `node data/fetch-players.js`، من https://api.msmc.cc/fc26/ . تقييمات المعتزلين تقديرية، وقائمتهم بـ `data/build-csv.js`.
 - **تحديث الصور:** `python3 data/fetch-photos.py` ثم `python3 data/build-atlas.py`. الصور من ويكيميديا كومنز، وأسماء المصورين والتراخيص تظهر بصفحة التراخيص بالموقع.
-- **الغرف الأونلاين:** تحتاج خادم، و GitHub Pages ما يشغّلها. حتى تشتغل، انشر على Cloudflare بـ `npm run deploy` وبدّل `rooms` إلى `on` بملف `docs/index.html`.
+- **النشر على Cloudflare:** Workers & Pages ← Create ← Import a repository، واختار هذا المستودع. الاسم `football-deal-players` وأمر النشر `npx wrangler deploy`. بعدها كل تعديل على `main` ينتشر وحده.
+- **الغرف الأونلاين:** تشتغل على Cloudflare بس، وتختفي وحدها على GitHub Pages.
 
 لعبة غير رسمية، وما إلها علاقة بـ EA أو أي نادي.
