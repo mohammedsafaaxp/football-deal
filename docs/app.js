@@ -6,7 +6,7 @@ import { arabic, isArabic, matchesArabic } from './arabic.js';
 import { safe, face, sticker, flag, statsOf, photos, PLACE, LEAGUES } from './card.js';
 
 const $ = (q, root = document) => root.querySelector(q), app = $('#app'), toast = $('#toast'), dialog = $('#detail');
-const rooms = $('meta[name=rooms]')?.content === 'on' ;
+const rooms = $('meta[name=rooms]')?.content === 'on';
 const invite = rooms ? new URL(location.href).searchParams.get('room')?.toUpperCase() : null;
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { /* the game works without it */ } } };
 const ABOUT = { boxes: 'افتح مغلف لكل مركز. ما عجبك؟ عندك فرصة ثانية وحدة.', auction: 'كل واحد وياه 100 مليون، وتزايدون على نفس اللاعب.', trap: 'اللاعب اللي تثبّته يروح لتشكيلة خصمك.', guess: 'خمس ألغاز، وكل غلطة تكشف تلميح.', teams: 'اختار نادي أو منتخب، ويطلعلك لاعب منه.' };
@@ -26,7 +26,7 @@ const saveGame = () => { if (!room) store.set('fd:game', state && state.phase !=
 function home() {
   const old = !state && store.get('fd:game'), options = (name, list, chosen, body) => Object.entries(list).map(([k, v]) => `<label><input type="radio" name="${name}" value="${k}" ${k === chosen ? 'checked' : ''}><span>${body ? body(k, v) : v}</span></label>`).join('');
   const heroes = ['Kylian Mbappé', 'Mohamed Salah', 'Lamine Yamal'].map(n => all.find(p => p.name === n)).filter(Boolean);
-  app.innerHTML = `<section class="cover"><div class="wrap"><div><h1>صفقة الكرة</h1><p>افتح المغلفات، كوّن تشكيلتك، والعب المباراة ضد خصمك.</p><div class="row">${state || old ? button('resume', 'كمّل مباراتك', 'go') : ''}${invite ? '' : `<button class="btn ${state || old ? '' : 'go'}" form="new">ابدأ مباراة</button>`}</div></div><div class="fan">${heroes.map(p => sticker(p)).join('')}</div></div></section>
+  app.innerHTML = `<section class="cover"><div class="wrap"><div><h1>صفقة الكرة</h1><p>افتح المغلفات، كوّن تشكيلتك، والعب المباراة ضد خصمك.</p><div class="row">${state || old ? button('resume', 'كمّل مباراتك', 'go') : ''}${invite ? '' : `<button class="btn ${state || old ? '' : 'go'}" form="new">ابدأ مباراة</button>${rooms ? button('online', 'العب أونلاين ويا صديق') : ''}`}</div></div><div class="fan">${heroes.map(p => sticker(p)).join('')}</div></div></section>
   <form id="new" class="wrap setup">${invite ? `<fieldset><legend>صاحبك ينتظرك بالغرفة</legend><div class="names"><label class="field">اسمك<input name="a" maxlength="20" autocomplete="nickname" value="${safe(setup.a)}"></label></div><button class="btn go">ادخل للغرفة</button></fieldset>` : `
   <fieldset><legend>شلون تريد تلعب؟</legend><div class="pick">${options('format', FORMATS, setup.format, (k, v) => `<svg viewBox="0 0 52 52" aria-hidden="true">${ART[k]}</svg><b>${v}</b><small>${ABOUT[k]}</small>`)}</div></fieldset>
   <fieldset id="modes" ${setup.format === 'teams' ? 'hidden' : ''}><legend>منو اللاعبين؟</legend><div class="pills">${options('mode', MODES, setup.mode)}</div></fieldset>
@@ -196,6 +196,10 @@ document.addEventListener('click', async e => {
   if (e.target === dialog) return dialog.close();
   const b = e.target.closest('[data-act]'); if (!b) return; const act = b.dataset.act, index = Number(b.dataset.i);
   if (dialog.contains(b)) dialog.close();
+  if (act === 'online') {
+    setup.rival = 'online'; store.set('fd:setup', setup); const pick = $('#new [name=rival][value=online]'); pick.checked = true; $('#other').hidden = true;
+    $('#new [name=a]').focus({ preventScroll: true }); pick.closest('fieldset').scrollIntoView({ block: 'center' }); return;
+  }
   if (act === 'fresh') return begin().catch(err => tell(err.message));
   if (act === 'resume') { if (!state) { const old = store.get('fd:game'); if (!old) return home(); state = old.state; versus = old.versus; } go('#play'); }
   else if (act === 'rematch') { if (room) { setup.rival = 'online'; } begin().catch(err => tell(err.message)); }
