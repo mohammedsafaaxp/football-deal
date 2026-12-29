@@ -1,0 +1,80 @@
+// Online rooms. On Cloudflare the Worker keeps the room. Anywhere else the room lives in the browser of the player
+// who made it, and the friend's browser talks to it directly (WebRTC; the free PeerJS server only introduces the two).
+import { Room } from './room.js';
+const server = document.querySelector('meta[name=rooms]')?.content === 'server' || location.hostname.endsWith('.workers.dev');
+const PREFIX = 'football-deal-', LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', HEADERS = { 'Content-Type': 'application/json' };
+const AWAY = 'ما قدرنا نوصل لصاحبك. خليه يفتح صفحة اللعبة وجرّب مرة ثانية.';
+let script, host = null, guest = null;
+
+const library = () => script ??= new Promise((done, fail) => {
+  const s = document.createElement('script'); s.src = 'peerjs.min.js'; s.onload = done;
+  s.onerror = () => { script = null; s.remove(); fail(Error('ما قدرنا نحمّل الأونلاين. جرّب مرة ثانية.')); }; document.head.append(s);
+});
+const options = () => window.PEER_OPTIONS ?? {};
+const storage = code => { const key = 'fd:host:' + code; return {
+  get: async () => JSON.parse(localStorage.getItem(key)) ?? undefined, put: async (_, room) => localStorage.setItem(key, JSON.stringify(room)),
+  setAlarm: async () => {}, deleteAll: async () => localStorage.removeItem(key) }; };
+const ask = async (room, code, { method, token, body }, create = '') => {
+  const r = await room.fetch(new Request(`https://room/${code}${create}`, { method, headers: token ? { Authorization: token } : {}, body: method === 'GET' ? undefined : JSON.stringify(body ?? {}) }));
+  return { status: r.status, data: await r.json() };
+};
+
+function open(code) { // this browser keeps the room
+  if (host?.code === code) return host;
+  host?.peer?.destroy(); const h = host = { code, room: new Room({ storage: storage(code) }), peer: null, queue: Promise.resolve() };
+  h.ask = (q, create) => h.queue = h.queue.catch(() => {}).then(() => ask(h.room, code, q, create)); // one request at a time
+  h.start = async () => {
+    await library(); if (host !== h) return;
+    const peer = h.peer = new Peer(PREFIX + code, options());
+    const retry = () => { if (host === h && h.peer === peer) { h.peer = null; peer.destroy(); setTimeout(() => host === h && !h.peer && h.start().catch(() => {}), 3000); } };
+    peer.on('connection', c => c.on('data', async q => {
+      if (!q || !['GET', 'POST', 'PUT'].includes(q.method)) return;
+      try { c.send({ n: q.n, ...await h.ask(q) }); } catch { c.send({ n: q.n, status: 400, data: { error: 'طلب غير صالح' } }); }
+    }));
+    peer.on('disconnected', () => { if (!peer.destroyed) retry(); });
+    peer.on('error', e => { if (e.type !== 'peer-unavailable') retry(); });
+  };
+  h.start().catch(() => {}); return h;
+}
+function join(code) { // this browser is the friend's
+  if (guest?.code === code && !guest.dead) return guest;
+  const g = guest = { code, n: 0, waiting: new Map(), dead: false };
+  g.ready = (async () => {
+    await library(); const peer = g.peer = new Peer(options());
+    await new Promise((done, fail) => {
+      const stop = () => { g.dead = true; peer.destroy(); for (const w of g.waiting.values()) w.fail(Error(AWAY)); g.waiting.clear(); fail(Error(AWAY)); };
+      setTimeout(() => g.link?.open || stop(), 20000);
+      peer.on('error', stop);
+      peer.on('open', () => {
+        g.link = peer.connect(PREFIX + code, { reliable: true });
+        g.link.on('open', done); g.link.on('close', stop); g.link.on('error', stop);
+        g.link.on('data', a => { const w = g.waiting.get(a?.n); if (w) { g.waiting.delete(a.n); w.done(a); } });
+      });
+    });
+  })();
+  g.ready.catch(() => { g.dead = true; }); return g;
+}
+async function overPeer(method, code, body, token) {
+  if (!code) {
+    code = [...crypto.getRandomValues(new Uint8Array(6))].map(n => LETTERS[n % 32]).join('');
+    return open(code).ask({ method, body }, '?create');
+  }
+  if (localStorage.getItem('fd:host:' + code)) return open(code).ask({ method, body, token });
+  const g = join(code); await g.ready; const n = ++g.n;
+  return new Promise((done, fail) => {
+    const late = setTimeout(() => { g.waiting.delete(n); g.dead = true; g.peer.destroy(); fail(Error(AWAY)); }, 9000);
+    g.waiting.set(n, { done: a => { clearTimeout(late); done(a); }, fail: e => { clearTimeout(late); fail(e); } });
+    g.link.send({ n, method, body, token });
+  });
+}
+async function overServer(method, code, body, token) {
+  try {
+    const r = await fetch('/api/rooms' + (code ? '/' + code : ''), { method, headers: { ...HEADERS, ...(token ? { Authorization: token } : {}) }, body: body && JSON.stringify(body) });
+    return { status: r.status, data: await r.json() };
+  } catch { throw Error('ما قدرنا نوصل للغرفة. جرّب مرة ثانية.'); }
+}
+export async function call(method, code, body, token) {
+  const { status, data } = await (server ? overServer : overPeer)(method, code, body, token);
+  if (status >= 400) throw Object.assign(Error(data.error), { status });
+  return data;
+}

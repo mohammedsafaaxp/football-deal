@@ -9,15 +9,14 @@ const flags = new Map(ISO.split(',').map(x => [x.slice(0, -3), String.fromCodePo
 for (const [n, c] of [['England', 'gbeng'], ['Scotland', 'gbsct'], ['Wales', 'gbwls']]) flags.set(n, String.fromCodePoint(0x1F3F4, ...[...c].map(x => 0xE0000 + x.charCodeAt()), 0xE007F));
 export const flag = nation => flags.get(nation) ?? '';
 export const statsOf = p => p.gk ? Object.entries(p.gk).map(([k, v]) => [GK[k], v]) : p.stats ? Object.entries(p.stats).map(([k, v]) => [STAT[k], v]) : [];
-export const photos = {}; // id -> [sheet, cell, author, licence, page], filled at start
+export const photos = {}; // id -> [address, author, licence, page, 1 when a copy is in photos/], filled at start
 const KITS = [['#e4245f', '#fff'], ['#1f4fd8', '#fff'], ['#fff', '#2b0b20'], ['#2b0b20', '#ffd60a'], ['#ffd60a', '#2b0b20'], ['#0e8f8a', '#fff'], ['#7a1fa2', '#fff']];
 export function face(p) {
-  const f = photos[p.id];
-  if (f) return `<span class="face" aria-hidden="true" style="background-image:url(photos/${Number(f[0])}.webp);background-position:${f[1] % 10 / 9 * 100}% ${Math.floor(f[1] / 10) / 9 * 100}%"></span>`;
-  // No free photo: a shirt in the club's own pair of colours.
+  const f = photos[p.id], src = f && (f[4] ? `photos/${encodeURIComponent(p.id)}.webp` : f[0]);
+  // A shirt in the club's colours; the photo, when there is one, covers it once it has loaded.
   const kits = p.league === 'Icons' ? KITS.filter(k => k[0] !== '#ffd60a') : KITS;
   const [a, b] = kits[[...String(p.club)].reduce((n, c) => (n * 31 + c.charCodeAt()) >>> 0, 7) % kits.length], mark = p.name.split(' ').map(w => [...w][0]).filter(Boolean).slice(0, 2).join('');
-  return `<span class="face shirt" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M32 22 8 36l10 20 11-5v43h42V51l11 5 10-20-24-14c-4 9-32 9-36 0z" fill="${a}" stroke="#2b0b20" stroke-width="2.5" stroke-linejoin="round"/><text x="50" y="70" text-anchor="middle" font-size="24" fill="${b}">${safe(mark)}</text></svg></span>`;
+  return `<span class="face shirt" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M32 22 8 36l10 20 11-5v43h42V51l11 5 10-20-24-14c-4 9-32 9-36 0z" fill="${a}" stroke="#2b0b20" stroke-width="2.5" stroke-linejoin="round"/><text x="50" y="70" text-anchor="middle" font-size="24" fill="${b}">${safe(mark)}</text></svg>${src ? `<img src="${safe(src)}" alt="" loading="lazy" decoding="async" onload="this.className='in'" onerror="this.remove()">` : ''}</span>`;
 }
 export function sticker(p, { big = false, place = p.positions[0], tag = 'span', attrs = '' } = {}) {
   return `<${tag} class="sticker${big ? ' big' : ''}${p.league === 'Icons' ? ' legend' : ''}" ${attrs}><span class="photo">${face(p)}<b class="rate">${safe(p.rating)}</b><span class="flag">${flag(p.nation)}</span></span><span class="who"><b><bdi>${safe(p.name)}</bdi></b><small>${PLACE[place] ?? safe(place)}</small><small dir="ltr">${safe(p.club)}</small></span></${tag}>`;

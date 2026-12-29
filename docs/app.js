@@ -1,3 +1,4 @@
+import { call as send } from './net.js';
 import { POSITIONS, FORMATS, MODES, create, play, strength, effective, suits, pool } from './engine.js';
 import { search, filters } from './search.js';
 import { botMove } from './bot.js';
@@ -5,7 +6,7 @@ import { arabic, isArabic, matchesArabic } from './arabic.js';
 import { safe, face, sticker, flag, statsOf, photos, PLACE, LEAGUES } from './card.js';
 
 const $ = (q, root = document) => root.querySelector(q), app = $('#app'), toast = $('#toast'), dialog = $('#detail');
-const rooms = $('meta[name=rooms]')?.content === 'on' && !location.hostname.endsWith('.github.io'); // online rooms need the Worker, which GitHub Pages cannot run
+const rooms = $('meta[name=rooms]')?.content === 'on' ;
 const invite = rooms ? new URL(location.href).searchParams.get('room')?.toUpperCase() : null;
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { /* the game works without it */ } } };
 const ABOUT = { boxes: 'افتح مغلف لكل مركز. ما عجبك؟ عندك فرصة ثانية وحدة.', auction: 'كل واحد وياه 100 مليون، وتزايدون على نفس اللاعب.', trap: 'اللاعب اللي تثبّته يروح لتشكيلة خصمك.', guess: 'خمس ألغاز، وكل غلطة تكشف تلميح.', teams: 'اختار نادي أو منتخب، ويطلعلك لاعب منه.' };
@@ -73,7 +74,7 @@ function guessView() {
 function stage() {
   const s = state, p = s.players[s.turn], foe = s.players[1 - s.turn], active = mine();
   const turn = `<span class="turn${s.turn ? ' b' : ''}">${active && (room || versus === 'bot' || isYou(s.turn)) ? 'دورك' : 'دور ' + safe(p.name)}</span>`;
-  if (s.phase === 'waiting') return `<h2>دز الرابط لصاحبك</h2><p>تبدي المباراة أول ما يدخل.</p><input id="link" class="text" readonly dir="ltr" aria-label="رابط الدعوة" value="${safe(location.origin + '/?room=' + room.code)}">${button('copy', 'انسخ الرابط', 'go')}`;
+  if (s.phase === 'waiting') return `<h2>دز الرابط لصاحبك</h2><p>تبدي المباراة أول ما يدخل. خلي هاي الصفحة مفتوحة طول اللعب.</p><input id="link" class="text" readonly dir="ltr" aria-label="رابط الدعوة" value="${safe(location.origin + location.pathname + '?room=' + room.code)}">${button('copy', 'انسخ الرابط', 'go')}`;
   if (s.phase === 'finished' && s.match) return matchView();
   if (s.phase === 'finished') { const [a, b] = s.players.map(x => x.score); return `<h2>${a === b ? 'تعادل' : won(a > b ? 0 : 1)}</h2>${score([a, b])}${lastMove()}${again()}`; }
   if (s.phase === 'guess') return `${turn}<h2>اللغز ${s.round + 1} من 5</h2>${score(s.players.map(x => x.score))}${guessView()}${lastMove()}`;
@@ -128,34 +129,31 @@ function about(p) {
   const stars = n => n ? n + ' من 5' : '';
   const info = [['المراكز', p.positions.map(x => PLACE[x] ?? x).join('، ')], ['النادي', p.club], ['الدوري', LEAGUES[p.league] ?? p.league], ['المنتخب', p.nation], ['العمر', p.age && p.age + ' سنة'], ['الطول', p.height && parseInt(p.height) + ' سم'], ['القدم', { Right: 'اليمين', Left: 'اليسار' }[p.foot]], ['القدم الضعيفة', stars(p.weakFoot)], ['المهارات', stars(p.skillMoves)]].filter(x => x[1]);
   const f = photos[p.id];
-  dialog.innerHTML = `<div class="about"><div>${sticker(p, { big: true })}</div><div><h2 id="who-name"><bdi>${safe(p.name)}</bdi></h2>${statsOf(p).filter(s => s[1] !== null).map(([k, v]) => `<div class="stat"><span>${k}</span><i style="--v:${Number(v)}%"></i><b class="num">${Number(v)}</b></div>`).join('')}<dl>${info.map(([k, v]) => `<dt>${k}</dt><dd><bdi>${safe(v)}</bdi></dd>`).join('')}</dl>${p.estimated ? '<p class="soft">هذا التقييم تقديري وخاص باللعبة.</p>' : ''}${f ? `<p class="soft" style="font-size:.8125rem">الصورة: <bdi>${safe(f[2] || 'ويكيميديا كومنز')}</bdi>، <a href="${safe(link(f[4]))}" target="_blank" rel="noopener">${safe(f[3])}</a></p>` : ''}<form method="dialog" style="margin-top:14px"><button class="btn">إغلاق</button></form></div></div>`;
+  dialog.innerHTML = `<div class="about"><div>${sticker(p, { big: true })}</div><div><h2 id="who-name"><bdi>${safe(p.name)}</bdi></h2>${statsOf(p).filter(s => s[1] !== null).map(([k, v]) => `<div class="stat"><span>${k}</span><i style="--v:${Number(v)}%"></i><b class="num">${Number(v)}</b></div>`).join('')}<dl>${info.map(([k, v]) => `<dt>${k}</dt><dd><bdi>${safe(v)}</bdi></dd>`).join('')}</dl>${p.estimated ? '<p class="soft">هذا التقييم تقديري وخاص باللعبة.</p>' : ''}${f ? `<p class="soft" style="font-size:.8125rem">الصورة: <bdi>${safe(f[1] || 'ويكيميديا كومنز')}</bdi>، <a href="${safe(link(f[3]))}" target="_blank" rel="noopener">${safe(f[2])}</a></p>` : ''}<form method="dialog" style="margin-top:14px"><button class="btn">إغلاق</button></form></div></div>`;
   dialog.showModal();
 }
 const link = u => String(u).startsWith('https://') ? u : '#';
 function credits() {
   const names = new Map(all.map(p => [p.id, p.name]));
-  app.innerHTML = `<div class="wrap credits"><h1>المصورين والتراخيص</h1><p>كل الصور من ويكيميديا كومنز، وقصيناها مربعة وصغّرناها. اضغط على الترخيص حتى تشوف الصورة الأصلية.</p><ul>${Object.entries(photos).map(([id, f]) => `<li><b><bdi>${safe(names.get(id))}</bdi></b>: <bdi>${safe(f[2] || 'غير مذكور')}</bdi>، <a href="${safe(link(f[4]))}" target="_blank" rel="noopener">${safe(f[3])}</a></li>`).join('')}</ul></div>`;
+  app.innerHTML = `<div class="wrap credits"><h1>المصورين والتراخيص</h1><p>كل الصور من ويكيميديا كومنز، وصغّرناها وتظهر مقصوصة. اضغط على الترخيص حتى تشوف الصورة الأصلية.</p><ul>${Object.entries(photos).map(([id, f]) => `<li><b><bdi>${safe(names.get(id))}</bdi></b>: <bdi>${safe(f[1] || 'غير مذكور')}</bdi>، <a href="${safe(link(f[3]))}" target="_blank" rel="noopener">${safe(f[2])}</a></li>`).join('')}</ul></div>`;
 }
 
 /* ---------- rooms and moves ---------- */
-async function call(method, path = '', body) {
-  let r, data;
-  try { r = await fetch('/api/rooms' + path, { method, headers: { ...(room?.token ? { Authorization: room.token } : {}), 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) }); data = await r.json(); } catch { throw Error('ما قدرنا نوصل للغرفة. جرّب مرة ثانية.'); }
-  if (!r.ok) throw Object.assign(Error(data.error), { status: r.status }); return data;
-}
+const call = (method, code, body) => send(method, code, body, room?.token);
 function accept(d) { room = { code: d.code, seat: d.seat, version: d.version, token: d.token ?? room?.token }; store.set('fd:room:' + d.code, room.token); state = d.state; }
 async function move(action) {
   if (busy || !state) return; busy = true;
   try {
     if (!mine()) throw Error('مو دورك هسه.');
     const next = play(state, action, all);
-    if (room) accept(await call('PUT', '/' + room.code, { version: room.version, state: next })); else state = next;
+    if (room) accept(await call('PUT', room.code, { version: room.version, state: next })); else state = next;
     const moved = ['protect', 'steal', 'skip'].includes(action.type); target = null; look = ['deal', 'open'].includes(action.type) && versus === 'bot' && next.turn === 1 && next.phase === 'pick' ? (next.format === 'trap' ? 1 : 0) : null; saveGame(); route(); if (moved) up();
   } catch (e) { tell(e.message); } finally { busy = false; }
 }
+let lost = 0;
 async function poll() {
   if (!room || busy || !state || state.phase === 'finished' || (mine() && state.phase !== 'waiting')) return;
-  try { const at = room.version, d = await call('GET', '/' + room.code); if (!busy && d.version > at) { accept(d); look = null; if (location.hash === '#play') route(); } } catch (e) { if (e.status) tell(e.message); }
+  try { const at = room.version, d = await call('GET', room.code); if (!busy && d.version > at) { accept(d); look = null; if (location.hash === '#play') route(); } } catch (e) { if (e.status || ++lost === 2) tell(e.message); return; } lost = 0;
 }
 const up = () => $('.stage')?.scrollIntoView({ block: 'start' });
 function reset() { clearTimeout(timer); timer = null; shown = 0; target = null; look = null; }
@@ -166,7 +164,7 @@ async function begin() {
   reset(); const { format, mode, rival } = setup, a = setup.a.trim() || 'إنت', b = rival === 'bot' ? 'الكمبيوتر' : setup.b.trim() || 'صاحبك';
   if (room) { room = null; history.replaceState(null, '', location.pathname); }
   versus = rival; const fresh = create(format, mode, [a, b]);
-  if (rival === 'online') accept(await call('POST', '', { state: fresh })); else state = play(fresh, { type: 'start' }, all);
+  if (rival === 'online') { accept(await call('POST', '', { state: fresh })); history.replaceState(null, '', location.pathname + '?room=' + room.code); } else state = play(fresh, { type: 'start' }, all);
   saveGame(); go('#play');
 }
 function go(hash) { if (location.hash === hash) route(); else location.hash = hash; scrollTo(0, 0); }
@@ -180,7 +178,7 @@ app.addEventListener('input', e => {
   const { name, value, form } = e.target;
   if (form?.id === 'new') { setup[name] = value; store.set('fd:setup', setup); if (!invite) { $('#modes').hidden = setup.format === 'teams'; $('#other').hidden = setup.rival !== 'friend'; } }
   if (form?.id === 'filters') { wanted[name] = value; wanted.page = 1; clearTimeout(wait); wait = setTimeout(() => $('#sheet') && fill(), name === 'q' ? 180 : 0); }
-  if (form?.id === 'guess') { const q = value.toLowerCase(); $('#known').innerHTML = q.length < 2 ? '' : pool(all, state.mode).filter(p => p.rating >= 78 && (isArabic(q) ? matchesArabic(p.name, q) : p.name.toLowerCase().includes(q))).slice(0, 8).map(p => `<option value="${safe(isArabic(q) ? arabic(p.name) : p.name)}">`).join(''); }
+  if (form?.id === 'guess') { const q = value.toLowerCase(); $('#known').innerHTML = q.length < 2 ? '' : pool(all, state.mode).filter(p => (isArabic(q) ? matchesArabic(p.name, q) : p.name.toLowerCase().includes(q))).slice(0, 8).map(p => `<option value="${safe(isArabic(q) ? arabic(p.name) : p.name)}">`).join(''); }
 });
 app.addEventListener('submit', async e => {
   e.preventDefault(); const f = new FormData(e.target);
@@ -189,8 +187,8 @@ app.addEventListener('submit', async e => {
   if (e.target.id !== 'new' || busy) return; busy = true;
   try {
     if (!invite || room) { if (state && state.phase !== 'finished' || !state && store.get('fd:game')) { ask(); return; } return await begin(); }
-    accept(await call('POST', '/' + invite, {})); const s = structuredClone(state); s.players[1].name = setup.a.trim() || 'صاحبك';
-    if (s.phase === 'waiting') accept(await call('PUT', '/' + invite, { version: room.version, state: play(s, { type: 'start' }, all) }));
+    accept(await call('POST', invite, {})); const s = structuredClone(state); s.players[1].name = setup.a.trim() || 'صاحبك';
+    if (s.phase === 'waiting') accept(await call('PUT', invite, { version: room.version, state: play(s, { type: 'start' }, all) }));
     go('#play');
   } catch (err) { tell(err.message); } finally { busy = false; }
 });
@@ -212,7 +210,7 @@ document.addEventListener('click', async e => {
 });
 try {
   const [list, faces] = await Promise.all(['players.json', 'faces.json'].map(f => fetch(f).then(r => { if (!r.ok) throw Error(f); return r.json(); }))); all = list; Object.assign(photos, faces);
-  const token = invite && store.get('fd:room:' + invite); if (token) { room = { code: invite, token }; try { accept(await call('GET', '/' + invite)); history.replaceState(null, '', location.pathname + location.search + '#play'); } catch { room = null; } }
+  const token = invite && store.get('fd:room:' + invite); if (token) { room = { code: invite, token }; try { accept(await call('GET', invite)); history.replaceState(null, '', location.pathname + location.search + '#play'); } catch (e) { room = null; tell(e.message); } }
   if (location.hash === '#play' && !state) { const old = store.get('fd:game'); if (old) { state = old.state; versus = old.versus; } }
   route(); setInterval(poll, 1800);
 } catch { app.innerHTML = '<p class="wrap" style="padding-block:40px">ما قدرنا نحمّل اللاعبين. حدّث الصفحة.</p>'; }

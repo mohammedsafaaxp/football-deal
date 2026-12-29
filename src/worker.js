@@ -1,5 +1,5 @@
 import { search, filters } from '../docs/search.js';
-export { Room } from './room.js';
+export { Room } from '../docs/room.js';
 
 let cache;
 async function load(env, url) {
